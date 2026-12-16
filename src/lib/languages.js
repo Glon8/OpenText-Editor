@@ -13,4 +13,5 @@ const LANGS = {
   json, html, css, python, sql, rust,
   markdown: () => markdown({ extensions: GFM }),
 };
+export const SUPPORTED_LANGUAGES = Object.keys(LANGS);
 export const languageFor = (syntax) => (LANGS[syntax] ? LANGS[syntax]() : []);

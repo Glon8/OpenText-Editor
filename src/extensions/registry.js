@@ -18,6 +18,9 @@ export const EXTENSIONS = {
   csv: special('csv', 'text'), pptx: special('presentation'), rtf: special('rtf'), odt: special('odt'), tex: special('latex', 'text'),
 };
 
+/** [extension, config] pairs matching a predicate (used by the About overlay). */
+export const entriesWhere = (fn) => Object.entries(EXTENSIONS).filter(([, c]) => fn(c));
+
 export function extensionOf(filename = '') {
   const i = filename.lastIndexOf('.');
   return i > 0 || (i === 0 && filename.length > 1) ? filename.slice(i + 1).toLowerCase() : '';

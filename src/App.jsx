@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import ApplicationToolbar from './components/ApplicationToolbar.jsx';
 import DocumentDisplay from './components/DocumentDisplay.jsx';
 import StatusBar from './components/StatusBar.jsx';
+import AboutOverlay from './components/AboutOverlay.jsx';
+import ShortcutsOverlay from './components/ShortcutsOverlay.jsx';
 import usePersistentState from './lib/usePersistentState.js';
 import { extensionOf, getExtensionConfig } from './extensions/registry.js';
 import * as fsLayer from './fs/fileSystem.js';
@@ -19,7 +21,6 @@ Write **Markdown**, see it rendered in *Split* mode, and use the toolbar like a 
 let counter = 0;
 const makeDoc = (name, content, handle = null, bytes = null) => ({ id: ++counter, name, content, saved: content, handle, bytes });
 const isText = (name) => getExtensionConfig(extensionOf(name)).readAs === 'text';
-const DEFAULT_ORDER = ['new', 'load', 'save', 'saveAs', 'recent'];
 
 export default function App() {
   const [doc, setDoc] = useState(() => makeDoc('Untitled.md', WELCOME));
@@ -27,11 +28,11 @@ export default function App() {
   const [cursor, setCursor] = useState({ line: 1, col: 1, linked: false });
   const [position, setPosition] = usePersistentState('toolbar.position', 'top');
   const [floatPos, setFloatPos] = usePersistentState('toolbar.float', { x: 96, y: 96 });
-  const [order, setOrder] = usePersistentState('file.order', DEFAULT_ORDER);
   const [recent, setRecent] = useState([]);
   const [wrap, setWrap] = useState(false);
   const [status, setStatus] = useState(null);
   const [view, setView] = useState(null);
+  const [dialog, setDialog] = useState(null); // 'about' | 'shortcuts' | null: overlays never touch the document
   const [slot, setSlot] = useState(null); // toolbar slot where special viewers render their controls
 
   const config = getExtensionConfig(extensionOf(doc.name));
@@ -40,7 +41,6 @@ export default function App() {
   const dirty = doc.content !== doc.saved;
   const timer = useRef(null);
   const flash = useCallback((kind, text) => { setStatus({ kind, text }); clearTimeout(timer.current); timer.current = setTimeout(() => setStatus(null), 5000); }, []);
-  const orderSafe = DEFAULT_ORDER.every((k) => order.includes(k)) && order.length === DEFAULT_ORDER.length ? order : DEFAULT_ORDER;
 
   const confirmDiscard = () => !dirty || window.confirm('Discard unsaved changes?');
   const replaceDoc = (d) => { setDoc(d); setViewMode(getExtensionConfig(extensionOf(d.name)).defaultMode); setView(null); setCursor({ line: 1, col: 1, linked: false }); };
@@ -116,7 +116,8 @@ export default function App() {
       <ApplicationToolbar
         position={position} onPosition={setPosition} floatPos={floatPos} onFloatMove={setFloatPos}
         config={config} viewMode={mode} onViewMode={setViewMode} view={view} linked={cursor.linked} onSlot={setSlot}
-        file={{ order: orderSafe, onReorder: setOrder, recent, onOpenRecent: openRecent, actions, canSave: config.canSave }}
+        help={{ onAbout: () => setDialog('about'), onShortcuts: () => setDialog('shortcuts') }}
+        file={{ recent, onOpenRecent: openRecent, actions, canSave: config.canSave }}
         code={{ wrap, onWrap: () => setWrap((w) => !w), onFormatJson: formatJson }}
       />
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -126,6 +127,8 @@ export default function App() {
         </div>
         <StatusBar doc={doc} dirty={dirty} config={config} viewMode={mode} status={status} cursor={cursor} />
       </main>
+      {dialog === 'about' && <AboutOverlay onClose={() => setDialog(null)} />}
+      {dialog === 'shortcuts' && <ShortcutsOverlay onClose={() => setDialog(null)} />}
     </div>
   );
 }

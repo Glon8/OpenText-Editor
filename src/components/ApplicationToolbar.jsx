@@ -13,7 +13,7 @@ const SHELL = {
 };
 const PLACEMENT = { top: 'below', floating: 'below', bottom: 'above', left: 'right', right: 'left' };
 
-export default function ApplicationToolbar({ position, onPosition, floatPos, onFloatMove, config, viewMode, onViewMode, view, file, code, linked, onSlot }) {
+export default function ApplicationToolbar({ position, onPosition, floatPos, onFloatMove, config, viewMode, onViewMode, view, file, help, code, linked, onSlot }) {
   const [openId, setOpenId] = useState(null);
   const root = useRef(null);
   const vertical = position === 'left' || position === 'right';
@@ -50,7 +50,7 @@ export default function ApplicationToolbar({ position, onPosition, floatPos, onF
         <div className={`flex ${vertical ? 'flex-col items-stretch' : 'items-center'} gap-0.5`}>
           <FileDropdown {...dd} {...file} />
           <OptionsDropdown {...dd} />
-          <HelpDropdown {...dd} />
+          <HelpDropdown {...dd} {...help} />
         </div>
         <Sep />
         {special
