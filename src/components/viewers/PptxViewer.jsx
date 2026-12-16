@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PptxViewer as Viewer } from '@meshesha/pptxjs';
 import '@meshesha/pptxjs/style.css';
 import { scrubDom } from '../../lib/scrub.js';
-import { Notice, ToolButton, ViewerControls, Label, errText } from './common.jsx';
+import { Notice, ToolButton, ViewerControls, Label, errText, vo } from './common.jsx';
 
 export default function PptxViewer({ bytes, slot }) {
   const host = useRef(null), viewer = useRef(null);
@@ -24,12 +24,12 @@ export default function PptxViewer({ bytes, slot }) {
       {st.error && <div className="absolute inset-0 z-10"><Notice error text={`Could not render this presentation: ${errText(st.error)}`} /></div>}
       {st.loading && <div className="absolute inset-0 z-10"><Notice text="Rendering slides…" /></div>}
       <ViewerControls slot={slot}>
-        <ToolButton icon="pi-chevron-left" title="Previous slide" disabled={st.mode !== 'slideshow' || st.index <= 0} onClick={() => v().prev()} />
-        <Label>{st.count ? `${st.index + 1} / ${st.count}` : '–'}</Label>
-        <ToolButton icon="pi-chevron-right" title="Next slide" disabled={st.mode !== 'slideshow' || st.index >= st.count - 1} onClick={() => v().next()} />
-        <ToolButton icon="pi-image" title="Single slide (fit to window)" active={st.mode === 'slideshow'} onClick={() => setMode('slideshow')} />
-        <ToolButton icon="pi-list" title="All slides" active={st.mode === 'list'} onClick={() => setMode('list')} />
-        <ToolButton icon="pi-expand" title="Fullscreen slideshow" disabled={st.loading || !!st.error} onClick={() => v().enterFullscreen().catch(() => {})} />
+        <ToolButton icon="pi-chevron-left" title="Previous slide" className={vo(1)} disabled={st.mode !== 'slideshow' || st.index <= 0} onClick={() => v().prev()} />
+        <Label className={vo(3,true)}>{st.count ? `${st.index + 1} / ${st.count}` : '–'}</Label>
+        <ToolButton icon="pi-chevron-right" title="Next slide" className={vo(2)} disabled={st.mode !== 'slideshow' || st.index >= st.count - 1} onClick={() => v().next()} />
+        <ToolButton icon="pi-image" title="Single slide (fit to window)" className={vo(4)} active={st.mode === 'slideshow'} onClick={() => setMode('slideshow')} />
+        <ToolButton icon="pi-list" title="All slides" className={vo(5)} active={st.mode === 'list'} onClick={() => setMode('list')} />
+        <ToolButton icon="pi-expand" title="Fullscreen slideshow" className={vo(6,true)} disabled={st.loading || !!st.error} onClick={() => v().enterFullscreen().catch(() => {})} />
       </ViewerControls>
       <div ref={host} className="h-full" />
     </div>

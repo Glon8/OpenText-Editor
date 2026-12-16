@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
-import { ToolButton, ViewerControls, Label } from './common.jsx';
+import { ToolButton, ViewerControls, Label, vo } from './common.jsx';
 
 const ENVS = 'equation\\*?|align\\*?|gather\\*?|alignat\\*?';
 const MATH = new RegExp(String.raw`\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|(\\begin\{(${ENVS})\}[\s\S]+?\\end\{\5\})|(?<!\\)\$([^$\n]+?)(?<!\\)\$`, 'g');
@@ -30,9 +30,9 @@ export default function LatexViewer({ content, slot }) {
   return (
     <div className="h-full overflow-auto bg-white">
       <ViewerControls slot={slot}>
-        <ToolButton icon="pi-eye" title="Rendered math" active={!fallback} disabled={ok === 0} onClick={() => setSource(false)} />
-        <ToolButton icon="pi-code" title="Source" active={fallback} onClick={() => setSource(true)} />
-        <Label>{ok} rendered{bad ? ` · ${bad} unsupported` : ''}</Label>
+        <ToolButton icon="pi-eye" title="Rendered math" className={vo(1)} active={!fallback} disabled={ok === 0} onClick={() => setSource(false)} />
+        <ToolButton icon="pi-code" title="Source" className={vo(2)} active={fallback} onClick={() => setSource(true)} />
+        <Label className={vo(3,true)}>{ok} rendered{bad ? ` · ${bad} unsupported` : ''}</Label>
       </ViewerControls>
       <div className="mx-auto max-w-[52rem] px-8 py-6">
         <p className="mb-4 rounded bg-chrome px-3 py-1.5 text-xs text-mute">

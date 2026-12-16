@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as pdfjs from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import 'pdfjs-dist/web/pdf_viewer.css';
-import { Notice, ToolButton, ViewerControls, Label, errText, useAsync } from './common.jsx';
+import { Notice, ToolButton, ViewerControls, Label, errText, useAsync, vo } from './common.jsx';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -69,16 +69,16 @@ export default function PdfViewer({ bytes, slot }) {
   return (
     <div ref={root} className="h-full bg-[#dfe3ea]">
       <ViewerControls slot={slot}>
-        <ToolButton icon="pi-chevron-up" title="Previous page" disabled={cur <= 1} onClick={() => go(cur - 1)} />
+        <ToolButton icon="pi-chevron-up" title="Previous page" className={vo(1)} disabled={cur <= 1} onClick={() => go(cur - 1)} />
         <input aria-label="Page number" value={cur} onChange={(e) => /^\d*$/.test(e.target.value) && e.target.value && go(+e.target.value)}
-          className="h-7 w-9 rounded border border-line bg-white px-1 text-center text-xs outline-none focus:border-accent" />
-        <Label>/ {total}</Label>
-        <ToolButton icon="pi-chevron-down" title="Next page" disabled={cur >= total} onClick={() => go(cur + 1)} />
-        <ToolButton icon="pi-search-minus" title="Zoom out" onClick={() => setZoom(clamp(+(scale / 1.2).toFixed(2), 0.1, 6))} />
-        <Label>{Math.round(scale * 100)}%</Label>
-        <ToolButton icon="pi-search-plus" title="Zoom in" onClick={() => setZoom(clamp(+(scale * 1.2).toFixed(2), 0.1, 6))} />
-        <ToolButton icon="pi-arrows-h" title="Fit to width" active={zoom === 'width'} onClick={() => setZoom('width')} />
-        <ToolButton icon="pi-window-maximize" title="Fit to page" active={zoom === 'page'} onClick={() => setZoom('page')} />
+          className={`h-7 w-9 justify-self-center rounded border border-line bg-white px-1 text-center text-xs leading-none tabular-nums outline-none focus:border-accent ${vo(3)}`} />
+        <Label className={vo(4)}>/ {total}</Label>
+        <ToolButton icon="pi-chevron-down" title="Next page" className={vo(2)} disabled={cur >= total} onClick={() => go(cur + 1)} />
+        <ToolButton icon="pi-search-minus" title="Zoom out" className={vo(5)} onClick={() => setZoom(clamp(+(scale / 1.2).toFixed(2), 0.1, 6))} />
+        <Label className={vo(7,true)}>{Math.round(scale * 100)}%</Label>
+        <ToolButton icon="pi-search-plus" title="Zoom in" className={vo(6)} onClick={() => setZoom(clamp(+(scale * 1.2).toFixed(2), 0.1, 6))} />
+        <ToolButton icon="pi-arrows-h" title="Fit to width" className={vo(8)} active={zoom === 'width'} onClick={() => setZoom('width')} />
+        <ToolButton icon="pi-window-maximize" title="Fit to page" className={vo(9)} active={zoom === 'page'} onClick={() => setZoom('page')} />
       </ViewerControls>
       <div className="h-full overflow-auto px-5 py-4" onScroll={onScroll} tabIndex={0} aria-label="PDF pages">
         <div ref={list} className="w-max min-w-full">

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { renderAsync } from 'docx-preview';
 import { scrubDom } from '../../lib/scrub.js';
-import { Notice, ToolButton, ViewerControls, Label, errText } from './common.jsx';
+import { Notice, ToolButton, ViewerControls, Label, errText, vo } from './common.jsx';
 
 export default function DocxViewer({ bytes, slot }) {
   const host = useRef(null), box = useRef(null);
@@ -29,10 +29,10 @@ export default function DocxViewer({ bytes, slot }) {
       {state.error && <div className="absolute inset-0 z-10"><Notice error text={`Could not render this document: ${errText(state.error)}`} /></div>}
       {state.loading && <div className="absolute inset-0 z-10"><Notice text="Rendering document…" /></div>}
       <ViewerControls slot={slot}>
-        <ToolButton icon="pi-search-minus" title="Zoom out" onClick={() => z(1 / 1.15)} />
-        <Label>{Math.round(zoom * 100)}%</Label>
-        <ToolButton icon="pi-search-plus" title="Zoom in" onClick={() => z(1.15)} />
-        <ToolButton icon="pi-arrows-h" title="Fit to width" onClick={fit} />
+        <ToolButton icon="pi-search-minus" title="Zoom out" className={vo(1)} onClick={() => z(1 / 1.15)} />
+        <Label className={vo(3,true)}>{Math.round(zoom * 100)}%</Label>
+        <ToolButton icon="pi-search-plus" title="Zoom in" className={vo(2)} onClick={() => z(1.15)} />
+        <ToolButton icon="pi-arrows-h" title="Fit to width" className={vo(4,true)} onClick={fit} />
       </ViewerControls>
       <div ref={box} className="h-full overflow-auto" aria-label="Document"><div ref={host} style={{ zoom }} /></div>
     </div>

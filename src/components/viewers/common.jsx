@@ -30,4 +30,13 @@ export function useAsync(fn, deps) {
   }, deps);
   return s;
 }
-export const Label = ({ children }) => <span className="px-1 text-[11px] tabular-nums text-mute">{children}</span>;
+export const Label = ({ children, className = '' }) => (
+  <span className={`inline-flex h-7 min-w-7 items-center justify-center px-1 text-center text-[11px] leading-none tabular-nums text-mute ${className}`}>{children}</span>
+);
+// Vertical toolbar only: the slot gets `data-v` and lays controls out in two columns. `vo(n, span)` sets the
+// row order (and optionally spans both columns). Horizontal and floating layouts ignore these classes.
+const ORDER = {
+  1: '[[data-v]_&]:order-1', 2: '[[data-v]_&]:order-2', 3: '[[data-v]_&]:order-3', 4: '[[data-v]_&]:order-4', 5: '[[data-v]_&]:order-5',
+  6: '[[data-v]_&]:order-6', 7: '[[data-v]_&]:order-7', 8: '[[data-v]_&]:order-8', 9: '[[data-v]_&]:order-9',
+};
+export const vo = (n, span = false) => `${ORDER[n]} ${span ? '[[data-v]_&]:col-span-2' : ''}`;

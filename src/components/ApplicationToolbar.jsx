@@ -23,7 +23,7 @@ export default function ApplicationToolbar({ position, onPosition, floatPos, onF
   const mode = hasMd ? viewMode : config.displayMode === 'plain' ? 'plain' : null;
   const special = config.displayMode === 'special';
   const mdActive = hasMd && config.canFormat; // formatting inserts Markdown syntax in every mode, including Plain
-  const dd = { openId, setOpenId, placement };
+  const dd = { openId, setOpenId, placement, autoFlip: position === 'floating' };
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
   const startDrag = (e) => {
@@ -54,7 +54,7 @@ export default function ApplicationToolbar({ position, onPosition, floatPos, onF
         </div>
         <Sep />
         {special
-          ? <div ref={onSlot} aria-label="Viewer controls" className={vertical ? 'grid grid-cols-3 gap-0.5' : 'flex flex-wrap items-center gap-0.5'} />
+          ? <div ref={onSlot} aria-label="Viewer controls" data-v={vertical ? '' : undefined} className={vertical ? 'grid grid-cols-2 gap-0.5' : 'flex flex-wrap items-center gap-0.5'} />
           : <EditorModeSwitcher current={mode} available={modes} onChange={onViewMode} vertical={vertical} />}
         {hasMd && config.canFormat && (<><Sep /><MarkdownToolbar view={view} enabled={mdActive} linked={linked} vertical={vertical} {...dd} /></>)}
         {config.displayMode === 'code' && (<><Sep /><CodeToolbar view={view} config={config} vertical={vertical} {...code} /></>)}

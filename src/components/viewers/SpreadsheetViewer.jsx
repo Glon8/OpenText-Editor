@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import * as XLSX from 'xlsx';
 import DataGrid from './DataGrid.jsx';
-import { Notice, ToolButton, ViewerControls, Label, errText, useAsync } from './common.jsx';
+import { Notice, ToolButton, ViewerControls, Label, errText, useAsync, vo } from './common.jsx';
 
 // XLS, XLSX and ODS. Data only is read: SheetJS never executes macros (bookVBA is off) or scripts.
 export default function SpreadsheetViewer({ bytes, slot }) {
@@ -29,9 +29,9 @@ export default function SpreadsheetViewer({ bytes, slot }) {
   return (
     <div className="flex h-full flex-col">
       <ViewerControls slot={slot}>
-        <ToolButton icon="pi-chevron-left" title="Previous sheet" disabled={idx === 0} onClick={() => setIdx(idx - 1)} />
-        <Label>Sheet {idx + 1} / {n}</Label>
-        <ToolButton icon="pi-chevron-right" title="Next sheet" disabled={idx >= n - 1} onClick={() => setIdx(idx + 1)} />
+        <ToolButton icon="pi-chevron-left" title="Previous sheet" className={vo(1)} disabled={idx === 0} onClick={() => setIdx(idx - 1)} />
+        <Label className={vo(3,true)}>Sheet {idx + 1} / {n}</Label>
+        <ToolButton icon="pi-chevron-right" title="Next sheet" className={vo(2)} disabled={idx >= n - 1} onClick={() => setIdx(idx + 1)} />
       </ViewerControls>
       <div className="min-h-0 flex-1">
         {sheet?.error ? <Notice error text={`Could not display this sheet: ${sheet.error}`} /> : <DataGrid key={idx} rows={sheet.rows} widths={sheet.widths} />}

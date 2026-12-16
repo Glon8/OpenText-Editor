@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import Papa from 'papaparse';
 import DataGrid from './DataGrid.jsx';
-import { Notice, ToolButton, ViewerControls, Label, errText, useAsync } from './common.jsx';
+import { Notice, ToolButton, ViewerControls, Label, errText, useAsync, vo } from './common.jsx';
 
 export default function CsvViewer({ content, slot }) {
   const [hasHeader, setHasHeader] = useState(true);
@@ -18,8 +18,8 @@ export default function CsvViewer({ content, slot }) {
   return (
     <div className="flex h-full flex-col">
       <ViewerControls slot={slot}>
-        <ToolButton icon="pi-table" active={hasHeader} title="Treat the first row as column headers" onClick={() => setHasHeader((h) => !h)} />
-        <Label>{table.rows.length.toLocaleString()} rows · delimiter “{delim}”</Label>
+        <ToolButton icon="pi-table" active={hasHeader} title="Treat the first row as column headers" className={vo(1,true)} onClick={() => setHasHeader((h) => !h)} />
+        <Label className={vo(2,true)}>{table.rows.length.toLocaleString()} rows · delimiter “{delim}”</Label>
       </ViewerControls>
       {data.errors.length > 0 && <p className="shrink-0 border-b border-line bg-amber-50 px-3 py-1 text-xs text-amber-900">{data.errors.length} parsing warning(s); first: {data.errors[0].message} (row {data.errors[0].row + 1})</p>}
       <div className="min-h-0 flex-1"><DataGrid rows={table.rows} header={table.header} /></div>
