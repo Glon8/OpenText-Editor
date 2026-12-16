@@ -1,4 +1,20 @@
 import { EditorSelection } from '@codemirror/state';
+import { syntaxTree } from '@codemirror/language';
+
+const LINKY = new Set(['Link', 'Image', 'Autolink', 'URL']);
+/** True when any selection range sits on (or inside) an existing link node of the parsed document. */
+export function isLinked(state) {
+  const tree = syntaxTree(state);
+  return state.selection.ranges.some((r) => {
+    let hit = false;
+    if (r.empty) {
+      for (let n = tree.resolveInner(r.from, 0); n && !hit; n = n.parent) if (LINKY.has(n.name) && n.from < r.from && r.from < n.to) hit = true;
+    } else {
+      tree.iterate({ from: r.from, to: r.to, enter: (n) => { if (LINKY.has(n.name) && n.from < r.to && n.to > r.from) hit = true; return !hit; } });
+    }
+    return hit;
+  });
+}
 
 const finish = (view) => view.focus();
 
@@ -95,6 +111,6 @@ export const mdCommands = {
   bullet: (v) => linePrefix(v, { match: /^[-*+]\s+/, strip: /^([-*+]|\d+[.)])\s+/, prefix: () => '- ' }),
   number: (v) => linePrefix(v, { match: /^\d+[.)]\s+/, strip: /^([-*+]|\d+[.)])\s+/, prefix: (n) => `${n}. ` }),
   quote: (v) => linePrefix(v, { match: /^>\s?/, strip: /^>\s?/, prefix: () => '> ' }),
-  link: (v) => template(v, (s) => { const t = s || 'link text'; return { text: `[${t}](url)`, select: [t.length + 3, t.length + 6] }; }),
+  link: (v) => isLinked(v.state) ? finish(v) : template(v, (s) => { const t = s || 'link text'; return { text: `[${t}](url)`, select: [t.length + 3, t.length + 6] }; }),
   image: (v) => template(v, (s) => { const t = s || 'alt text'; return { text: `![${t}](url)`, select: [t.length + 4, t.length + 7] }; }),
 };

@@ -23,7 +23,8 @@ const DEFAULT_ORDER = ['new', 'load', 'save', 'saveAs', 'recent'];
 
 export default function App() {
   const [doc, setDoc] = useState(() => makeDoc('Untitled.md', WELCOME));
-  const [viewMode, setViewMode] = useState('split');
+  const [viewMode, setViewMode] = useState('markdown');
+  const [cursor, setCursor] = useState({ line: 1, col: 1, linked: false });
   const [position, setPosition] = usePersistentState('toolbar.position', 'top');
   const [floatPos, setFloatPos] = usePersistentState('toolbar.float', { x: 96, y: 96 });
   const [order, setOrder] = usePersistentState('file.order', DEFAULT_ORDER);
@@ -33,13 +34,15 @@ export default function App() {
   const [view, setView] = useState(null);
 
   const config = getExtensionConfig(extensionOf(doc.name));
+  const mode = config.viewModes?.includes(viewMode) ? viewMode : config.defaultMode; // effective viewing mode
+  const onSelection = useCallback((c) => setCursor((p) => (p.line === c.line && p.col === c.col && p.linked === c.linked ? p : c)), []);
   const dirty = doc.content !== doc.saved;
   const timer = useRef(null);
   const flash = useCallback((kind, text) => { setStatus({ kind, text }); clearTimeout(timer.current); timer.current = setTimeout(() => setStatus(null), 5000); }, []);
   const orderSafe = DEFAULT_ORDER.every((k) => order.includes(k)) && order.length === DEFAULT_ORDER.length ? order : DEFAULT_ORDER;
 
   const confirmDiscard = () => !dirty || window.confirm('Discard unsaved changes?');
-  const replaceDoc = (d) => { setDoc(d); setViewMode('markdown'); setView(null); };
+  const replaceDoc = (d) => { setDoc(d); setViewMode(getExtensionConfig(extensionOf(d.name)).defaultMode); setView(null); setCursor({ line: 1, col: 1, linked: false }); };
   const remember = (name, handle, content) => setRecent((r) => [{ name, handle, content }, ...r.filter((x) => x.name !== name)].slice(0, 8));
 
   const actions = {
@@ -111,16 +114,16 @@ export default function App() {
     <div className={`relative flex h-full w-full ${LAYOUT[position]}`}>
       <ApplicationToolbar
         position={position} onPosition={setPosition} floatPos={floatPos} onFloatMove={setFloatPos}
-        config={config} viewMode={viewMode} onViewMode={setViewMode} view={view}
+        config={config} viewMode={mode} onViewMode={setViewMode} view={view} linked={cursor.linked}
         file={{ order: orderSafe, onReorder: setOrder, recent, onOpenRecent: openRecent, actions, canSave: config.canSave }}
         code={{ wrap, onWrap: () => setWrap((w) => !w), onFormatJson: formatJson }}
       />
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
         <div className="min-h-0 flex-1">
-          <DocumentDisplay doc={doc} config={config} viewMode={viewMode} wrap={wrap} onViewReady={setView}
+          <DocumentDisplay doc={doc} config={config} viewMode={mode} onViewMode={setViewMode} wrap={wrap} onViewReady={setView} onSelection={onSelection}
             onChange={(content) => setDoc((d) => ({ ...d, content }))} />
         </div>
-        <StatusBar doc={doc} dirty={dirty} config={config} viewMode={viewMode} status={status} />
+        <StatusBar doc={doc} dirty={dirty} config={config} viewMode={mode} status={status} cursor={cursor} />
       </main>
     </div>
   );

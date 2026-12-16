@@ -6,9 +6,11 @@ import { python } from '@codemirror/lang-python';
 import { sql } from '@codemirror/lang-sql';
 import { rust } from '@codemirror/lang-rust';
 import { markdown } from '@codemirror/lang-markdown';
+import { GFM } from '@lezer/markdown';
 const LANGS = {
   javascript: () => javascript(), jsx: () => javascript({ jsx: true }),
   typescript: () => javascript({ typescript: true }), tsx: () => javascript({ jsx: true, typescript: true }),
-  json, html, css, python, sql, rust, markdown,
+  json, html, css, python, sql, rust,
+  markdown: () => markdown({ extensions: GFM }),
 };
 export const languageFor = (syntax) => (LANGS[syntax] ? LANGS[syntax]() : []);

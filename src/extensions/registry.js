@@ -1,13 +1,14 @@
 // Single source of truth for how each file extension is interpreted.
 // To support a new extension: add one entry here (and, for special files, a viewer in SpecialFileViewer).
-const base = { displayMode: 'plain', editable: true, canSave: true, canFormat: false, canPreview: false, syntax: null, viewer: null };
+const base = { displayMode: 'plain', editable: true, canSave: true, canFormat: false, canPreview: false, syntax: null, viewer: null, viewModes: null, defaultMode: null };
 const entry = (o) => ({ ...base, ...o });
-const md = entry({ displayMode: 'markdown', canFormat: true, canPreview: true });
+const ALL_MODES = ['markdown', 'plain', 'split']; // viewing modes shared by text and Markdown documents
+const md = entry({ displayMode: 'markdown', canFormat: true, canPreview: true, viewModes: ALL_MODES, defaultMode: 'markdown' });
 const code = (syntax) => entry({ displayMode: 'code', syntax });
 const special = (viewer) => entry({ displayMode: 'special', editable: false, canSave: false, viewer });
 
 export const EXTENSIONS = {
-  txt: entry({}), log: entry({}),
+  txt: entry({ canFormat: true, canPreview: true, viewModes: ALL_MODES, defaultMode: 'plain' }), log: entry({}),
   md, markdown: md,
   rs: code('rust'), js: code('javascript'), mjs: code('javascript'), cjs: code('javascript'),
   jsx: code('jsx'), ts: code('typescript'), tsx: code('tsx'), json: code('json'),
@@ -23,4 +24,10 @@ export function extensionOf(filename = '') {
 export function getExtensionConfig(ext) {
   const key = (ext || '').replace(/^\./, '').toLowerCase();
   return { extension: key, ...(EXTENSIONS[key] || base) };
+}
+
+/** Which display component to use. Documents with `viewModes` pick between plain text and Markdown views. */
+export function resolveDisplayMode(config, viewMode) {
+  if (config.viewModes?.includes(viewMode)) return viewMode === 'plain' ? 'plain' : 'markdown';
+  return config.displayMode;
 }

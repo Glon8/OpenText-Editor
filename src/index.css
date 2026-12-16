@@ -31,3 +31,18 @@ body { @apply bg-chrome font-ui text-ink antialiased overflow-hidden; }
 .md-preview hr { border: 0; border-top: 1px solid theme('colors.line'); margin: 2em 0; }
 .md-preview img { max-width: 100%; } .md-preview table { border-collapse: collapse; }
 .md-preview th, .md-preview td { border: 1px solid theme('colors.line'); padding: .3em .7em; }
+/* Live (rendered) Markdown editing */
+.cm-live .cm-scroller { font-family: Georgia, 'Iowan Old Style', serif; font-size: 16px; line-height: 1.75; }
+.cm-live .cm-line span { text-decoration: none; }
+.cm-live .cm-line .lp-link { text-decoration: underline; color: theme('colors.accent'); }
+.cm-live .cm-line .lp-del { text-decoration: line-through; }
+.cm-live .lp-strong { font-weight: 700; } .cm-live .lp-em { font-style: italic; }
+.cm-live .lp-code { font-family: theme('fontFamily.mono'); font-size: .86em; background: #eef1f5; border-radius: 3px; }
+.cm-live .lp-mark { background: #fde68a; }
+.cm-live .lp-quote { border-left: 3px solid theme('colors.accent'); padding-left: 1em !important; color: theme('colors.mute'); }
+.cm-live .lp-codeblock { font-family: theme('fontFamily.mono'); font-size: .86em; background: #f3f5f8; padding-left: .9em !important; }
+.cm-live .lp-bullet { display: inline-block; width: 1.2em; color: theme('colors.accent'); }
+.cm-live .lp-rule { display: inline-block; width: 100%; border-top: 1px solid theme('colors.line'); vertical-align: middle; }
+.cm-live [class*='lp-h'] { font-family: theme('fontFamily.ui'); font-weight: 650; line-height: 1.35; }
+.cm-live .lp-h1 { font-size: 1.9em; } .cm-live .lp-h2 { font-size: 1.5em; } .cm-live .lp-h3 { font-size: 1.22em; }
+.cm-live .lp-h4, .cm-live .lp-h5, .cm-live .lp-h6 { font-size: 1.05em; }

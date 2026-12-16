@@ -13,14 +13,15 @@ const SHELL = {
 };
 const PLACEMENT = { top: 'below', floating: 'below', bottom: 'above', left: 'right', right: 'left' };
 
-export default function ApplicationToolbar({ position, onPosition, floatPos, onFloatMove, config, viewMode, onViewMode, view, file, code }) {
+export default function ApplicationToolbar({ position, onPosition, floatPos, onFloatMove, config, viewMode, onViewMode, view, file, code, linked }) {
   const [openId, setOpenId] = useState(null);
   const root = useRef(null);
   const vertical = position === 'left' || position === 'right';
   const placement = PLACEMENT[position];
-  const isMd = config.displayMode === 'markdown';
-  const mode = isMd ? viewMode : config.displayMode === 'plain' ? 'plain' : null;
-  const mdActive = isMd && config.canFormat && viewMode !== 'plain';
+  const modes = config.viewModes || [];
+  const hasMd = modes.includes('markdown');
+  const mode = hasMd ? viewMode : config.displayMode === 'plain' ? 'plain' : null;
+  const mdActive = hasMd && config.canFormat && viewMode !== 'plain';
   const dd = { openId, setOpenId, placement };
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -39,8 +40,8 @@ export default function ApplicationToolbar({ position, onPosition, floatPos, onF
 
   return (
     <header ref={root} aria-label="Application toolbar" style={position === 'floating' ? { left: floatPos.x, top: floatPos.y } : undefined}
-      className={`shrink-0 border-line bg-chrome ${SHELL[position]}`}>
-      <div className={vertical ? 'flex w-[104px] flex-col items-stretch gap-1.5 p-1.5' : 'flex flex-wrap items-center gap-x-1 gap-y-1 px-2 py-1'}>
+      className={`shrink-0 border-line bg-chrome ${SHELL[position]} ${vertical ? 'flex flex-col' : ''}`}>
+      <div className={vertical ? 'flex w-[104px] flex-1 flex-col items-stretch gap-1.5 p-1.5' : 'flex flex-wrap items-center gap-x-1 gap-y-1 px-2 py-1'}>
         {position === 'floating' && (
           <div role="button" tabIndex={0} title="Drag to move (or use arrow keys)" aria-label="Move toolbar" onPointerDown={startDrag} onKeyDown={gripKey}
             className="tb cursor-grab touch-none select-none"><i className="pi pi-ellipsis-v text-xs" /><i className="pi pi-ellipsis-v -ml-2 text-xs" /></div>
@@ -51,12 +52,12 @@ export default function ApplicationToolbar({ position, onPosition, floatPos, onF
           <HelpDropdown {...dd} />
         </div>
         <Sep />
-        <EditorModeSwitcher current={mode} isMarkdownDoc={isMd} canPreview={config.canPreview} onChange={onViewMode} vertical={vertical} />
-        {isMd && config.canFormat && (<><Sep /><MarkdownToolbar view={view} enabled={mdActive} vertical={vertical} {...dd} /></>)}
+        <EditorModeSwitcher current={mode} available={modes} onChange={onViewMode} vertical={vertical} />
+        {hasMd && config.canFormat && (<><Sep /><MarkdownToolbar view={view} enabled={mdActive} linked={linked} vertical={vertical} {...dd} /></>)}
         {config.displayMode === 'code' && (<><Sep /><CodeToolbar view={view} config={config} vertical={vertical} {...code} /></>)}
-        <div className={vertical ? 'mt-1 flex items-center justify-between' : 'ml-auto flex items-center'}>
+        <div className={vertical ? 'mt-auto flex items-center justify-between border-t border-line pt-1.5' : 'ml-auto flex items-center'}>
           {position === 'floating' && <span className="mr-1 text-[11px] text-mute">Floating</span>}
-          <ToolbarPositionController {...dd} position={position} onChange={onPosition} />
+          <ToolbarPositionController {...dd} anchorBottom={vertical} position={position} onChange={onPosition} />
         </div>
       </div>
     </header>

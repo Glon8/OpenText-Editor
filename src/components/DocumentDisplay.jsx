@@ -2,11 +2,13 @@ import PlainTextEditor from './PlainTextEditor.jsx';
 import MarkdownEditor from './MarkdownEditor.jsx';
 import CodeEditor from './CodeEditor.jsx';
 import SpecialFileViewer from './SpecialFileViewer.jsx';
+import { resolveDisplayMode } from '../extensions/registry.js';
 
 const DISPLAYS = { plain: PlainTextEditor, markdown: MarkdownEditor, code: CodeEditor, special: SpecialFileViewer };
 
-/** Picks the display component from the registry config. No extension checks anywhere else. */
-export default function DocumentDisplay({ doc, config, ...rest }) {
-  const Display = DISPLAYS[config.displayMode] || PlainTextEditor;
-  return <Display key={`${doc.id}:${config.displayMode}`} content={doc.content} name={doc.name} config={config} {...rest} />;
+/** Picks the display component from the registry config and the active viewing mode. */
+export default function DocumentDisplay({ doc, config, viewMode, ...rest }) {
+  const resolved = resolveDisplayMode(config, viewMode);
+  const Display = DISPLAYS[resolved] || PlainTextEditor;
+  return <Display key={`${doc.id}:${resolved}`} content={doc.content} name={doc.name} config={config} viewMode={viewMode} {...rest} />;
 }

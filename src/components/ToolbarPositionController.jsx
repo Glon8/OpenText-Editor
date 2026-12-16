@@ -6,10 +6,10 @@ export const POSITIONS = [
   { id: 'bottom', label: 'Sticky bottom', icon: 'pi-arrow-down' },
   { id: 'floating', label: 'Floating (draggable)', icon: 'pi-arrows-alt' },
 ];
-export default function ToolbarPositionController({ position, onChange, ...dd }) {
+export default function ToolbarPositionController({ position, onChange, anchorBottom, ...dd }) {
   const cur = POSITIONS.find((p) => p.id === position);
   return (
-    <Dropdown {...dd} id="position" icon={cur.icon} alignEnd title={`Toolbar position: ${cur.label}`} panelClass="min-w-52">
+    <Dropdown {...dd} anchorBottom={anchorBottom} id="position" icon={cur.icon} alignEnd title={`Toolbar position: ${cur.label}`} panelClass="min-w-52">
       {(close) => POSITIONS.map((p) => (
         <button key={p.id} role="menuitem" type="button" className="mi" onClick={() => { close(); onChange(p.id); }}>
           <i className={`pi ${p.icon} w-4 text-mute`} aria-hidden /><span className="flex-1">{p.label}</span>
