@@ -17,8 +17,8 @@ Write **Markdown**, see it rendered in *Split* mode, and use the toolbar like a 
 > Move the toolbar anywhere with the arrow button at its right edge.
 `;
 let counter = 0;
-const makeDoc = (name, content, handle = null) => ({ id: ++counter, name, content, saved: content, handle });
-const isText = (name) => getExtensionConfig(extensionOf(name)).displayMode !== 'special';
+const makeDoc = (name, content, handle = null, bytes = null) => ({ id: ++counter, name, content, saved: content, handle, bytes });
+const isText = (name) => getExtensionConfig(extensionOf(name)).readAs === 'text';
 const DEFAULT_ORDER = ['new', 'load', 'save', 'saveAs', 'recent'];
 
 export default function App() {
@@ -32,6 +32,7 @@ export default function App() {
   const [wrap, setWrap] = useState(false);
   const [status, setStatus] = useState(null);
   const [view, setView] = useState(null);
+  const [slot, setSlot] = useState(null); // toolbar slot where special viewers render their controls
 
   const config = getExtensionConfig(extensionOf(doc.name));
   const mode = config.viewModes?.includes(viewMode) ? viewMode : config.defaultMode; // effective viewing mode
@@ -43,7 +44,7 @@ export default function App() {
 
   const confirmDiscard = () => !dirty || window.confirm('Discard unsaved changes?');
   const replaceDoc = (d) => { setDoc(d); setViewMode(getExtensionConfig(extensionOf(d.name)).defaultMode); setView(null); setCursor({ line: 1, col: 1, linked: false }); };
-  const remember = (name, handle, content) => setRecent((r) => [{ name, handle, content }, ...r.filter((x) => x.name !== name)].slice(0, 8));
+  const remember = (name, handle, content, bytes = null) => setRecent((r) => [{ name, handle, content, bytes: handle ? null : bytes }, ...r.filter((x) => x.name !== name)].slice(0, 8));
 
   const actions = {
     newFile() { if (confirmDiscard()) replaceDoc(makeDoc('Untitled.md', '')); },
@@ -52,7 +53,7 @@ export default function App() {
       try {
         const f = await fsLayer.openFile({ isText });
         if (!f) return;
-        replaceDoc(makeDoc(f.name, f.content, f.handle)); remember(f.name, f.handle, f.content); flash('info', `Opened ${f.name}`);
+        replaceDoc(makeDoc(f.name, f.content, f.handle, f.bytes)); remember(f.name, f.handle, f.content, f.bytes); flash('info', `Opened ${f.name}`);
       } catch (e) { flash('error', `Could not open file: ${e.message}`); }
     },
     async saveFile() {
@@ -80,8 +81,8 @@ export default function App() {
   async function openRecent(r) {
     if (!confirmDiscard()) return;
     try {
-      const f = r.handle ? await fsLayer.reopen(r.handle, isText) : { name: r.name, content: r.content, handle: null };
-      replaceDoc(makeDoc(f.name, f.content, f.handle)); remember(f.name, f.handle, f.content); flash('info', `Opened ${f.name}`);
+      const f = r.handle ? await fsLayer.reopen(r.handle, isText) : { name: r.name, content: r.content, handle: null, bytes: r.bytes };
+      replaceDoc(makeDoc(f.name, f.content, f.handle, f.bytes)); remember(f.name, f.handle, f.content, f.bytes); flash('info', `Opened ${f.name}`);
     } catch (e) { flash('error', `Could not reopen ${r.name}: ${e.message}`); }
   }
   function formatJson() {
@@ -114,13 +115,13 @@ export default function App() {
     <div className={`relative flex h-full w-full ${LAYOUT[position]}`}>
       <ApplicationToolbar
         position={position} onPosition={setPosition} floatPos={floatPos} onFloatMove={setFloatPos}
-        config={config} viewMode={mode} onViewMode={setViewMode} view={view} linked={cursor.linked}
+        config={config} viewMode={mode} onViewMode={setViewMode} view={view} linked={cursor.linked} onSlot={setSlot}
         file={{ order: orderSafe, onReorder: setOrder, recent, onOpenRecent: openRecent, actions, canSave: config.canSave }}
         code={{ wrap, onWrap: () => setWrap((w) => !w), onFormatJson: formatJson }}
       />
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
         <div className="min-h-0 flex-1">
-          <DocumentDisplay doc={doc} config={config} viewMode={mode} onViewMode={setViewMode} wrap={wrap} onViewReady={setView} onSelection={onSelection}
+          <DocumentDisplay doc={doc} config={config} viewMode={mode} onViewMode={setViewMode} wrap={wrap} onViewReady={setView} onSelection={onSelection} toolbarSlot={slot}
             onChange={(content) => setDoc((d) => ({ ...d, content }))} />
         </div>
         <StatusBar doc={doc} dirty={dirty} config={config} viewMode={mode} status={status} cursor={cursor} />

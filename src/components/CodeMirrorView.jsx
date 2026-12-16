@@ -21,7 +21,7 @@ export default function CodeMirrorView({ value, onChange, onSelection, syntax, r
   const comp = useRef({ lang: new Compartment(), ro: new Compartment(), wrap: new Compartment(), live: new Compartment() });
 
   useEffect(() => {
-    const c = comp.current, prose = variant === 'prose';
+    const c = comp.current, prose = variant !== 'code';
     const v = new EditorView({
       parent: host.current,
       state: EditorState.create({
@@ -51,8 +51,8 @@ export default function CodeMirrorView({ value, onChange, onSelection, syntax, r
   }, [value]);
   useEffect(() => { view.current?.dispatch({ effects: comp.current.lang.reconfigure(languageFor(syntax)) }); }, [syntax]);
   useEffect(() => { view.current?.dispatch({ effects: comp.current.ro.reconfigure([EditorState.readOnly.of(readOnly), EditorView.editable.of(!readOnly)]) }); }, [readOnly]);
-  useEffect(() => { view.current?.dispatch({ effects: comp.current.wrap.reconfigure(wrap || variant === 'prose' ? EditorView.lineWrapping : []) }); }, [wrap, variant]);
+  useEffect(() => { view.current?.dispatch({ effects: comp.current.wrap.reconfigure(wrap || variant !== 'code' ? EditorView.lineWrapping : []) }); }, [wrap, variant]);
   useEffect(() => { view.current?.dispatch({ effects: comp.current.live.reconfigure(live ? livePreview : []) }); }, [live]);
 
-  return <div ref={host} className={`h-full min-h-0 ${variant === 'prose' ? 'cm-prose' : ''} ${live ? 'cm-live' : ''}`} />;
+  return <div ref={host} className={`h-full min-h-0 ${variant === 'prose' ? 'cm-prose' : variant === 'plain' ? 'cm-plain' : ''} ${live ? 'cm-live' : ''}`} />;
 }

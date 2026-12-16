@@ -4,7 +4,8 @@ const cancelled = (e) => e && e.name === 'AbortError';
 const hasPicker = typeof window !== 'undefined' && 'showOpenFilePicker' in window;
 
 async function readFile(file, isText) {
-  return { name: file.name, content: isText(file.name) ? await file.text() : '' };
+  const text = isText(file.name);
+  return { name: file.name, content: text ? await file.text() : '', bytes: text ? null : await file.arrayBuffer() };
 }
 
 /** Resolves {name, content, handle} or null when the user cancels. */

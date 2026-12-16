@@ -13,7 +13,7 @@ const SHELL = {
 };
 const PLACEMENT = { top: 'below', floating: 'below', bottom: 'above', left: 'right', right: 'left' };
 
-export default function ApplicationToolbar({ position, onPosition, floatPos, onFloatMove, config, viewMode, onViewMode, view, file, code, linked }) {
+export default function ApplicationToolbar({ position, onPosition, floatPos, onFloatMove, config, viewMode, onViewMode, view, file, code, linked, onSlot }) {
   const [openId, setOpenId] = useState(null);
   const root = useRef(null);
   const vertical = position === 'left' || position === 'right';
@@ -21,7 +21,8 @@ export default function ApplicationToolbar({ position, onPosition, floatPos, onF
   const modes = config.viewModes || [];
   const hasMd = modes.includes('markdown');
   const mode = hasMd ? viewMode : config.displayMode === 'plain' ? 'plain' : null;
-  const mdActive = hasMd && config.canFormat && viewMode !== 'plain';
+  const special = config.displayMode === 'special';
+  const mdActive = hasMd && config.canFormat; // formatting inserts Markdown syntax in every mode, including Plain
   const dd = { openId, setOpenId, placement };
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -52,7 +53,9 @@ export default function ApplicationToolbar({ position, onPosition, floatPos, onF
           <HelpDropdown {...dd} />
         </div>
         <Sep />
-        <EditorModeSwitcher current={mode} available={modes} onChange={onViewMode} vertical={vertical} />
+        {special
+          ? <div ref={onSlot} aria-label="Viewer controls" className={vertical ? 'grid grid-cols-3 gap-0.5' : 'flex flex-wrap items-center gap-0.5'} />
+          : <EditorModeSwitcher current={mode} available={modes} onChange={onViewMode} vertical={vertical} />}
         {hasMd && config.canFormat && (<><Sep /><MarkdownToolbar view={view} enabled={mdActive} linked={linked} vertical={vertical} {...dd} /></>)}
         {config.displayMode === 'code' && (<><Sep /><CodeToolbar view={view} config={config} vertical={vertical} {...code} /></>)}
         <div className={vertical ? 'mt-auto flex items-center justify-between border-t border-line pt-1.5' : 'ml-auto flex items-center'}>

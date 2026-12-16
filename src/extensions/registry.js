@@ -1,11 +1,12 @@
 // Single source of truth for how each file extension is interpreted.
 // To support a new extension: add one entry here (and, for special files, a viewer in SpecialFileViewer).
-const base = { displayMode: 'plain', editable: true, canSave: true, canFormat: false, canPreview: false, syntax: null, viewer: null, viewModes: null, defaultMode: null };
+const base = { displayMode: 'plain', editable: true, canSave: true, canFormat: false, canPreview: false, syntax: null, viewer: null, viewModes: null, defaultMode: null, readAs: 'text' };
 const entry = (o) => ({ ...base, ...o });
 const ALL_MODES = ['markdown', 'plain', 'split']; // viewing modes shared by text and Markdown documents
 const md = entry({ displayMode: 'markdown', canFormat: true, canPreview: true, viewModes: ALL_MODES, defaultMode: 'markdown' });
 const code = (syntax) => entry({ displayMode: 'code', syntax });
-const special = (viewer) => entry({ displayMode: 'special', editable: false, canSave: false, viewer });
+// Special files are read-only viewers. readAs: 'binary' gives the viewer the raw bytes, 'text' the decoded text.
+const special = (viewer, readAs = 'binary') => entry({ displayMode: 'special', editable: false, canSave: false, canFormat: false, canPreview: true, viewer, readAs });
 
 export const EXTENSIONS = {
   txt: entry({ canFormat: true, canPreview: true, viewModes: ALL_MODES, defaultMode: 'plain' }), log: entry({}),
@@ -13,7 +14,8 @@ export const EXTENSIONS = {
   rs: code('rust'), js: code('javascript'), mjs: code('javascript'), cjs: code('javascript'),
   jsx: code('jsx'), ts: code('typescript'), tsx: code('tsx'), json: code('json'),
   html: code('html'), htm: code('html'), css: code('css'), py: code('python'), sql: code('sql'),
-  pdf: special('pdf'), docx: special('word'),
+  pdf: special('pdf'), docx: special('docx'), xls: special('spreadsheet'), xlsx: special('spreadsheet'), ods: special('spreadsheet'),
+  csv: special('csv', 'text'), pptx: special('presentation'), rtf: special('rtf'), odt: special('odt'), tex: special('latex', 'text'),
 };
 
 export function extensionOf(filename = '') {

@@ -114,3 +114,9 @@ export const mdCommands = {
   link: (v) => isLinked(v.state) ? finish(v) : template(v, (s) => { const t = s || 'link text'; return { text: `[${t}](url)`, select: [t.length + 3, t.length + 6] }; }),
   image: (v) => template(v, (s) => { const t = s || 'alt text'; return { text: `![${t}](url)`, select: [t.length + 4, t.length + 7] }; }),
 };
+
+const keyRun = (fn) => (v) => { fn(v); return true; };
+export const MD_KEYS = [
+  { key: 'Mod-b', run: keyRun(mdCommands.bold) }, { key: 'Mod-i', run: keyRun(mdCommands.italic) },
+  { key: 'Mod-k', run: keyRun(mdCommands.link) },
+];

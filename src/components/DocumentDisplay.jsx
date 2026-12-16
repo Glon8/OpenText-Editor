@@ -10,5 +10,5 @@ const DISPLAYS = { plain: PlainTextEditor, markdown: MarkdownEditor, code: CodeE
 export default function DocumentDisplay({ doc, config, viewMode, ...rest }) {
   const resolved = resolveDisplayMode(config, viewMode);
   const Display = DISPLAYS[resolved] || PlainTextEditor;
-  return <Display key={`${doc.id}:${resolved}`} content={doc.content} name={doc.name} config={config} viewMode={viewMode} {...rest} />;
+  return <Display key={`${doc.id}:${resolved}`} content={doc.content} bytes={doc.bytes} name={doc.name} config={config} viewMode={viewMode} {...rest} />;
 }
