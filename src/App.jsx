@@ -6,6 +6,9 @@ import AboutOverlay from './components/AboutOverlay.jsx';
 import ShortcutsOverlay from './components/ShortcutsOverlay.jsx';
 import usePersistentState from './lib/usePersistentState.js';
 import { extensionOf, getExtensionConfig } from './extensions/registry.js';
+import { SettingsProvider, useSettings, useT } from './lib/settings.jsx';
+import { matchGlobal } from './config/shortcuts.js';
+import { exitApp } from './fs/app.js';
 import * as fsLayer from './fs/fileSystem.js';
 
 const WELCOME = `# Welcome
@@ -23,9 +26,15 @@ const makeDoc = (name, content, handle = null, bytes = null) => ({ id: ++counter
 const isText = (name) => getExtensionConfig(extensionOf(name)).readAs === 'text';
 
 export default function App() {
+  return <SettingsProvider><AppShell /></SettingsProvider>;
+}
+
+function AppShell() {
+  const t = useT();
+  const { showStatus, fontScale, toggleTheme, stepFont, resetFont } = useSettings();
   const [doc, setDoc] = useState(() => makeDoc('Untitled.md', WELCOME));
   const [viewMode, setViewMode] = useState('markdown');
-  const [cursor, setCursor] = useState({ line: 1, col: 1, linked: false });
+  const [cursor, setCursor] = useState({ line: 1, col: 1, linked: false, empty: true });
   const [position, setPosition] = usePersistentState('toolbar.position', 'top');
   const [floatPos, setFloatPos] = usePersistentState('toolbar.float', { x: 96, y: 96 });
   const [recent, setRecent] = useState([]);
@@ -37,13 +46,13 @@ export default function App() {
 
   const config = getExtensionConfig(extensionOf(doc.name));
   const mode = config.viewModes?.includes(viewMode) ? viewMode : config.defaultMode; // effective viewing mode
-  const onSelection = useCallback((c) => setCursor((p) => (p.line === c.line && p.col === c.col && p.linked === c.linked ? p : c)), []);
+  const onSelection = useCallback((c) => setCursor((p) => (p.line === c.line && p.col === c.col && p.linked === c.linked && p.empty === c.empty ? p : c)), []);
   const dirty = doc.content !== doc.saved;
   const timer = useRef(null);
   const flash = useCallback((kind, text) => { setStatus({ kind, text }); clearTimeout(timer.current); timer.current = setTimeout(() => setStatus(null), 5000); }, []);
 
-  const confirmDiscard = () => !dirty || window.confirm('Discard unsaved changes?');
-  const replaceDoc = (d) => { setDoc(d); setViewMode(getExtensionConfig(extensionOf(d.name)).defaultMode); setView(null); setCursor({ line: 1, col: 1, linked: false }); };
+  const confirmDiscard = () => !dirty || window.confirm(t('app.discard'));
+  const replaceDoc = (d) => { setDoc(d); setViewMode(getExtensionConfig(extensionOf(d.name)).defaultMode); setView(null); setCursor({ line: 1, col: 1, linked: false, empty: true }); };
   const remember = (name, handle, content, bytes = null) => setRecent((r) => [{ name, handle, content, bytes: handle ? null : bytes }, ...r.filter((x) => x.name !== name)].slice(0, 8));
 
   const actions = {
@@ -53,8 +62,8 @@ export default function App() {
       try {
         const f = await fsLayer.openFile({ isText });
         if (!f) return;
-        replaceDoc(makeDoc(f.name, f.content, f.handle, f.bytes)); remember(f.name, f.handle, f.content, f.bytes); flash('info', `Opened ${f.name}`);
-      } catch (e) { flash('error', `Could not open file: ${e.message}`); }
+        replaceDoc(makeDoc(f.name, f.content, f.handle, f.bytes)); remember(f.name, f.handle, f.content, f.bytes); flash('info', t('app.opened', { name: f.name }));
+      } catch (e) { flash('error', t('app.openFail', { msg: e.message })); }
     },
     async saveFile() {
       if (!config.canSave) return;
@@ -62,7 +71,12 @@ export default function App() {
       try {
         const r = await fsLayer.saveFile(doc.handle, doc.name, written);
         if (r) afterSave(r, written);
-      } catch (e) { flash('error', `Not saved: ${e.message}`); }
+      } catch (e) { flash('error', t('app.saveFail', { msg: e.message })); }
+    },
+    async exit() { // only works inside the Tauri desktop shell; see fs/app.js
+      if (!confirmDiscard()) return;
+      try { if ((await exitApp()) === 'unsupported') flash('info', t('app.exitUnsupported')); }
+      catch (e) { flash('error', t('app.exitFail', { msg: e.message })); }
     },
     async saveAs() {
       if (!config.canSave) return;
@@ -70,38 +84,43 @@ export default function App() {
       try {
         const r = await fsLayer.saveFileAs(doc.name, written);
         if (r) afterSave(r, written);
-      } catch (e) { flash('error', `Not saved: ${e.message}`); }
+      } catch (e) { flash('error', t('app.saveFail', { msg: e.message })); }
     },
   };
   function afterSave(r, written) {
-    if (r.downloaded) return flash('info', `Downloaded ${r.name}. This browser cannot write to the original location, so the document is still marked unsaved.`);
+    if (r.downloaded) return flash('info', t('app.downloaded', { name: r.name }));
     setDoc((d) => ({ ...d, name: r.name, handle: r.handle, saved: written })); remember(r.name, r.handle, written);
-    flash('ok', `Saved ${r.name}`);
+    flash('ok', t('app.saved', { name: r.name }));
   }
   async function openRecent(r) {
     if (!confirmDiscard()) return;
     try {
       const f = r.handle ? await fsLayer.reopen(r.handle, isText) : { name: r.name, content: r.content, handle: null, bytes: r.bytes };
-      replaceDoc(makeDoc(f.name, f.content, f.handle, f.bytes)); remember(f.name, f.handle, f.content, f.bytes); flash('info', `Opened ${f.name}`);
-    } catch (e) { flash('error', `Could not reopen ${r.name}: ${e.message}`); }
+      replaceDoc(makeDoc(f.name, f.content, f.handle, f.bytes)); remember(f.name, f.handle, f.content, f.bytes); flash('info', t('app.opened', { name: f.name }));
+    } catch (e) { flash('error', t('app.reopenFail', { name: r.name, msg: e.message })); }
   }
   function formatJson() {
     if (!view) return;
     try {
       const text = JSON.stringify(JSON.parse(view.state.doc.toString()), null, 2);
       view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
-    } catch (e) { flash('error', `Cannot format: invalid JSON (${e.message})`); }
+    } catch (e) { flash('error', t('app.jsonInvalid', { msg: e.message })); }
   }
 
-  const latest = useRef(actions); latest.current = actions;
+  const latest = useRef({});
+  latest.current = {
+    new: actions.newFile, load: actions.loadFile, save: actions.saveFile, saveAs: actions.saveAs,
+    theme: toggleTheme, fontUp: () => stepFont(1), fontDown: () => stepFont(-1), fontReset: resetFont,
+    special: config.displayMode === 'special',
+  };
   useEffect(() => {
     const onKey = (e) => {
-      const mod = e.ctrlKey || e.metaKey;
-      if (!mod) return;
-      const run = (fn) => { e.preventDefault(); fn(); };
-      if (e.code === 'KeyS') run(e.shiftKey ? latest.current.saveAs : latest.current.saveFile);
-      else if (e.code === 'KeyO') run(latest.current.loadFile);
-      else if (e.code === 'KeyN' && e.altKey) run(latest.current.newFile);
+      const id = matchGlobal(e);
+      if (!id) return;
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '');
+      if ((id === 'theme' || id.startsWith('font')) && typing) return; // leave page-number boxes etc. alone
+      if (id.startsWith('font') && latest.current.special) return; // viewers have their own zoom
+      e.preventDefault(); latest.current[id]();
     };
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
   }, []);
@@ -115,17 +134,19 @@ export default function App() {
     <div className={`relative flex h-full w-full ${LAYOUT[position]}`}>
       <ApplicationToolbar
         position={position} onPosition={setPosition} floatPos={floatPos} onFloatMove={setFloatPos}
-        config={config} viewMode={mode} onViewMode={setViewMode} view={view} linked={cursor.linked} onSlot={setSlot}
+        config={config} viewMode={mode} onViewMode={setViewMode} view={view} linked={cursor.linked} hasSelection={!cursor.empty} onNotify={(m) => flash('error', m)} onSlot={setSlot}
         help={{ onAbout: () => setDialog('about'), onShortcuts: () => setDialog('shortcuts') }}
         file={{ recent, onOpenRecent: openRecent, actions, canSave: config.canSave }}
         code={{ wrap, onWrap: () => setWrap((w) => !w), onFormatJson: formatJson }}
       />
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="min-h-0 flex-1">
+        <div className="min-h-0 flex-1" style={{ '--doc-scale': fontScale / 100 }}>
           <DocumentDisplay doc={doc} config={config} viewMode={mode} onViewMode={setViewMode} wrap={wrap} onViewReady={setView} onSelection={onSelection} toolbarSlot={slot}
             onChange={(content) => setDoc((d) => ({ ...d, content }))} />
         </div>
-        <StatusBar doc={doc} dirty={dirty} config={config} viewMode={mode} status={status} cursor={cursor} />
+        {showStatus && <StatusBar doc={doc} dirty={dirty} config={config} viewMode={mode} status={status} cursor={cursor} />}
+        {/* With the status bar hidden, messages (e.g. save errors) still need somewhere to appear. */}
+        {!showStatus && status && <div role="status" className={`fixed bottom-3 right-3 z-50 max-w-sm rounded-md border border-line bg-paper px-3 py-2 text-xs shadow-lg ${status.kind === 'error' ? 'text-red-700 dark:text-red-400' : 'text-ink'}`}>{status.text}</div>}
       </main>
       {dialog === 'about' && <AboutOverlay onClose={() => setDialog(null)} />}
       {dialog === 'shortcuts' && <ShortcutsOverlay onClose={() => setDialog(null)} />}

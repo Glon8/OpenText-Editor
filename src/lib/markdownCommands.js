@@ -1,5 +1,6 @@
 import { EditorSelection } from '@codemirror/state';
 import { syntaxTree } from '@codemirror/language';
+import { SHORTCUTS } from '../config/shortcuts.js';
 
 const LINKY = new Set(['Link', 'Image', 'Autolink', 'URL']);
 /** True when any selection range sits on (or inside) an existing link node of the parsed document. */
@@ -115,8 +116,6 @@ export const mdCommands = {
   image: (v) => template(v, (s) => { const t = s || 'alt text'; return { text: `![${t}](url)`, select: [t.length + 4, t.length + 7] }; }),
 };
 
+// Editor key bindings come from the shared shortcut definitions (config/shortcuts.js), which also feed the Help overlay.
 const keyRun = (fn) => (v) => { fn(v); return true; };
-export const MD_KEYS = [
-  { key: 'Mod-b', run: keyRun(mdCommands.bold) }, { key: 'Mod-i', run: keyRun(mdCommands.italic) },
-  { key: 'Mod-k', run: keyRun(mdCommands.link) },
-];
+export const MD_KEYS = SHORTCUTS.filter((s) => s.md).map((s) => ({ key: s.cm, run: keyRun(mdCommands[s.md]) }));

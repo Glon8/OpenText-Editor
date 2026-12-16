@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { renderAsync } from 'docx-preview';
 import { scrubDom } from '../../lib/scrub.js';
-import { Notice, ToolButton, ViewerControls, Label, errText, vo } from './common.jsx';
+import { useT } from '../../lib/settings.jsx';
+import { Notice, ToolButton, ViewerControls, Label, errText, vo, errMsg } from './common.jsx';
 
 export default function DocxViewer({ bytes, slot }) {
+  const t = useT();
   const host = useRef(null), box = useRef(null);
   const [state, setState] = useState({ loading: true, error: null }), [zoom, setZoom] = useState(1), [pageW, setPageW] = useState(0);
   useEffect(() => {
@@ -25,16 +27,16 @@ export default function DocxViewer({ bytes, slot }) {
   const fit = () => pageW && box.current && setZoom(Math.min(1.5, (box.current.clientWidth - 32) / pageW));
   const z = (f) => setZoom((v) => Math.max(0.25, Math.min(3, +(v * f).toFixed(2))));
   return (
-    <div className="relative h-full bg-[#dfe3ea]">
-      {state.error && <div className="absolute inset-0 z-10"><Notice error text={`Could not render this document: ${errText(state.error)}`} /></div>}
-      {state.loading && <div className="absolute inset-0 z-10"><Notice text="Rendering document…" /></div>}
+    <div className="relative h-full bg-well">
+      {state.error && <div className="absolute inset-0 z-10"><Notice error text={t('v.docx.error', { msg: errMsg(state.error, t) })} /></div>}
+      {state.loading && <div className="absolute inset-0 z-10"><Notice text={t('v.docx.rendering')} /></div>}
       <ViewerControls slot={slot}>
-        <ToolButton icon="pi-search-minus" title="Zoom out" className={vo(1)} onClick={() => z(1 / 1.15)} />
-        <Label className={vo(3,true)}>{Math.round(zoom * 100)}%</Label>
-        <ToolButton icon="pi-search-plus" title="Zoom in" className={vo(2)} onClick={() => z(1.15)} />
-        <ToolButton icon="pi-arrows-h" title="Fit to width" className={vo(4,true)} onClick={fit} />
+        <ToolButton icon="pi-search-minus" title={t('v.zoomOut')} className={vo(2)} onClick={() => z(1 / 1.15)} />
+        <Label className={vo(1, true)}>{Math.round(zoom * 100)}%</Label>
+        <ToolButton icon="pi-search-plus" title={t('v.zoomIn')} className={vo(3)} onClick={() => z(1.15)} />
+        <ToolButton icon="pi-arrows-h" title={t('v.fitWidth')} className={vo(4, true)} onClick={fit} />
       </ViewerControls>
-      <div ref={box} className="h-full overflow-auto" aria-label="Document"><div ref={host} style={{ zoom }} /></div>
+      <div ref={box} className="h-full overflow-auto" aria-label={t('v.docx.doc')}><div ref={host} style={{ zoom }} /></div>
     </div>
   );
 }

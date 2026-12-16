@@ -7,9 +7,11 @@ export { ToolButton };
 export const ViewerControls = ({ slot, children }) => (slot ? createPortal(children, slot) : null);
 
 export const errText = (e) => (e && (e.message || String(e))) || 'Unknown error';
+/** Our own errors carry an i18n key; library errors keep their (technical) message. */
+export const errMsg = (e, t) => (e?.key ? t(e.key) : errText(e));
 export function Notice({ text, error }) {
   return (
-    <div className="flex h-full items-center justify-center bg-white p-8 text-center">
+    <div className="flex h-full items-center justify-center bg-paper p-8 text-center">
       <p className={`max-w-md text-sm ${error ? 'text-red-700' : 'text-mute'}`} role={error ? 'alert' : 'status'}>
         {error && <i className="pi pi-exclamation-triangle mr-2" aria-hidden />}{text}
       </p>

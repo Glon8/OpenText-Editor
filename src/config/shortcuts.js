@@ -1,47 +1,63 @@
-// Documentation of the key bindings that are actually wired up. Sources:
-//  General: App.jsx (global keydown), Dropdown.jsx, ApplicationToolbar.jsx, Overlay.jsx
-//  Text / Markdown: markdownCommands.js (MD_KEYS), SplitDivider.jsx, CodeMirror minimalSetup + lang-markdown keymap
-//  Coding: CodeMirror basicSetup keymaps (default, history, search) + indentWithTab
-// 'Mod' is Ctrl (Windows/Linux) or Cmd (macOS). `mac` overrides keys where CodeMirror binds differently.
-const sc = (action, keys, desc, mac) => ({ action, keys, desc, mac });
+// Single source of truth for key bindings. Consumers:
+//  - App.jsx global handler (entries with `global`)
+//  - editors via MD_KEYS (`md`) and EDIT_KEYS (`edit`), using the CodeMirror key string in `cm`
+//  - the Help > Keyboard Shortcuts overlay (every entry; names/descriptions come from the i18n dictionaries as sc.<id>.name / .desc)
+// Entries without `global`/`cm` document bindings that already exist in the browser or CodeMirror's built-in keymaps.
+// 'Mod' = Ctrl (Windows/Linux) or Cmd (macOS). `mac` overrides the displayed keys where CodeMirror binds differently.
+const S = (id, cat, keys, extra = {}) => ({ id, cat, keys, ...extra });
+const BOTH = ['text', 'code'];
 
-export const SHORTCUT_GROUPS = [
-  { id: 'general', title: 'General', rows: [
-    sc('New File', ['Mod', 'Alt', 'N'], 'Create a blank document.'),
-    sc('Load File', ['Mod', 'O'], 'Open a file from disk.'),
-    sc('Save File', ['Mod', 'S'], 'Save the document (editable file types only).'),
-    sc('Save As', ['Mod', 'Shift', 'S'], 'Save under a new name or location.'),
-    sc('Close', ['Esc'], 'Close the open menu or overlay.'),
-    sc('Navigate menu', ['↑ / ↓'], 'Move between items in an open dropdown.'),
-    sc('Move floating toolbar', ['Arrow keys'], 'Nudge the toolbar while its move handle is focused.'),
-  ] },
-  { id: 'text', title: 'Text / Markdown', rows: [
-    sc('Bold', ['Mod', 'B'], 'Wrap the selection in **bold** markers.'),
-    sc('Italic', ['Mod', 'I'], 'Wrap the selection in *italic* markers.'),
-    sc('Hyperlink', ['Mod', 'K'], 'Insert a Markdown link (not on text that is already a link).'),
-    sc('Undo', ['Mod', 'Z'], 'Undo the last change.'),
-    sc('Redo', ['Mod', 'Y'], 'Redo the last undone change.', ['Cmd', 'Shift', 'Z']),
-    sc('Continue list', ['Enter'], 'In a Markdown list or quote, start the next item.'),
-    sc('Resize split view', ['← / →'], 'Move the split divider while it is focused.'),
-  ] },
-  { id: 'code', title: 'Coding', rows: [
-    sc('Undo', ['Mod', 'Z'], 'Undo the last change.'),
-    sc('Redo', ['Mod', 'Y'], 'Redo the last undone change.', ['Cmd', 'Shift', 'Z']),
-    sc('Find', ['Mod', 'F'], 'Open the search panel.'),
-    sc('Toggle line comment', ['Mod', '/'], 'Comment or uncomment lines (languages with line comments).'),
-    sc('Toggle block comment', ['Alt', 'A'], 'Wrap or unwrap the selection in a block comment (languages that support it).', ['Ctrl', 'A']),
-    sc('Indent / outdent', ['Tab', 'Shift+Tab'], 'Indent or outdent the selected lines.'),
-    sc('Indent line', ['Mod', ']'], 'Indent the current line (Mod+[ outdents).'),
-    sc('Move line', ['Alt', '↑ / ↓'], 'Move the current line up or down.'),
-    sc('Copy line', ['Shift', 'Alt', '↑ / ↓'], 'Duplicate the current line up or down.'),
-    sc('Delete line', ['Shift', 'Mod', 'K'], 'Delete the current line.'),
-  ] },
-  { id: 'preview', title: 'Document Preview', rows: [],
-    empty: 'The viewers define no custom shortcuts. Use the viewer controls in the header bar; scrolling areas can be focused and scrolled with the keyboard as usual in your browser.' },
+export const SHORTCUTS = [
+  S('new', 'general', ['Mod', 'Alt', 'N'], { global: { code: 'KeyN', alt: true } }),
+  S('load', 'general', ['Mod', 'O'], { global: { code: 'KeyO' } }),
+  S('save', 'general', ['Mod', 'S'], { global: { code: 'KeyS' } }),
+  S('saveAs', 'general', ['Mod', 'Shift', 'S'], { global: { code: 'KeyS', shift: true } }),
+  // Ctrl+M is taken by CodeMirror (tab-focus mode), so the theme toggle uses Ctrl+Alt+M.
+  S('theme', 'general', ['Mod', 'Alt', 'M'], { global: { code: 'KeyM', alt: true } }),
+  S('fontUp', 'general', ['Mod', '+'], { global: { codes: ['Equal', 'NumpadAdd'], anyShift: true } }),
+  S('fontDown', 'general', ['Mod', '-'], { global: { codes: ['Minus', 'NumpadSubtract'], anyShift: true } }),
+  S('fontReset', 'general', ['Mod', '0'], { global: { codes: ['Digit0', 'Numpad0'] } }),
+  S('close', 'general', ['Esc']),
+  S('menuNav', 'general', ['↑ / ↓']),
+  S('moveToolbar', 'general', ['Arrow keys']),
+
+  S('bold', 'text', ['Mod', 'B'], { cm: 'Mod-b', md: 'bold' }),
+  S('italic', 'text', ['Mod', 'I'], { cm: 'Mod-i', md: 'italic' }),
+  S('link', 'text', ['Mod', 'K'], { cm: 'Mod-k', md: 'link' }),
+  S('undo', BOTH, ['Mod', 'Z']),
+  S('redo', BOTH, ['Mod', 'Y'], { mac: ['Cmd', 'Shift', 'Z'] }),
+  S('find', BOTH, ['Mod', 'F']),
+  S('clipboard', BOTH, ['Mod', 'C / X / V']),
+  S('selectAll', BOTH, ['Mod', 'A']),
+  S('dateTime', BOTH, ['Shift', 'Alt', 'D'], { cm: 'Shift-Alt-d', edit: 'dateTime' }),
+  S('listContinue', 'text', ['Enter']),
+  S('splitResize', 'text', ['← / →']),
+
+  S('commentLine', 'code', ['Mod', '/']),
+  S('commentBlock', 'code', ['Alt', 'A'], { mac: ['Ctrl', 'A'] }),
+  S('indent', 'code', ['Tab', 'Shift+Tab']),
+  S('indentLine', 'code', ['Mod', ']']),
+  S('moveLine', 'code', ['Alt', '↑ / ↓']),
+  S('copyLine', 'code', ['Shift', 'Alt', '↑ / ↓']),
+  S('deleteLine', 'code', ['Shift', 'Mod', 'K']),
 ];
 
+export const CATEGORIES = ['general', 'text', 'code', 'preview'];
+export const shortcutsFor = (cat) => SHORTCUTS.filter((s) => [].concat(s.cat).includes(cat));
+
 const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
-export function formatKeys(row) {
+export function formatKeys(s) {
   const mac = isMac();
-  return (mac && row.mac ? row.mac : row.keys).map((k) => (k === 'Mod' ? (mac ? 'Cmd' : 'Ctrl') : mac && k === 'Alt' ? 'Option' : k));
+  return (mac && s.mac ? s.mac : s.keys).map((k) => (k === 'Mod' ? (mac ? 'Cmd' : 'Ctrl') : mac && k === 'Alt' ? 'Option' : k));
+}
+export const shortcutLabel = (id) => formatKeys(SHORTCUTS.find((s) => s.id === id)).join('+');
+
+/** Returns the id of the global shortcut matching a keydown event, or null. */
+export function matchGlobal(e) {
+  if (!(e.ctrlKey || e.metaKey)) return null;
+  for (const s of SHORTCUTS) {
+    const g = s.global; if (!g) continue;
+    if ((g.codes || [g.code]).includes(e.code) && !!g.alt === e.altKey && (g.anyShift || !!g.shift === e.shiftKey)) return s.id;
+  }
+  return null;
 }

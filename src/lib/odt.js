@@ -5,6 +5,7 @@ import JSZip from 'jszip';
 
 const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp' };
 const COLOR = /^#[0-9a-f]{3,8}$/i, LEN = /^[\d.]+(pt|px|cm|mm|in)$/;
+const fail = (key, msg) => Object.assign(new Error(msg), { key });
 const attr = (el, a) => el?.getAttribute(a) || '';
 
 function readStyles(xml) {
@@ -68,13 +69,13 @@ function convert(node, parent, ctx) {
 
 export async function odtToDom(bytes) {
   let zip;
-  try { zip = await JSZip.loadAsync(bytes); } catch { throw new Error('Not a valid ODT file (it is not a ZIP-based OpenDocument package).'); }
+  try { zip = await JSZip.loadAsync(bytes); } catch { throw fail('err.odtZip', 'Not a valid ODT file'); }
   const file = zip.file('content.xml');
-  if (!file) throw new Error('Not a valid ODT file (content.xml is missing).');
+  if (!file) throw fail('err.odtContent', 'content.xml is missing');
   const xml = new DOMParser().parseFromString(await file.async('string'), 'application/xml');
-  if (xml.getElementsByTagName('parsererror').length) throw new Error('The document content could not be parsed.');
+  if (xml.getElementsByTagName('parsererror').length) throw fail('err.odtParse', 'parse error');
   const body = xml.getElementsByTagName('office:text')[0];
-  if (!body) throw new Error('This file does not contain a text document.');
+  if (!body) throw fail('err.odtNoText', 'no text body');
   const images = new Map();
   for (const im of xml.getElementsByTagName('draw:image')) {
     const href = attr(im, 'xlink:href'), ext = href.split('.').pop().toLowerCase(), f = zip.file(href);

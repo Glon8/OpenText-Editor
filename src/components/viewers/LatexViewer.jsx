@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
-import { ToolButton, ViewerControls, Label, vo } from './common.jsx';
+import { ToolButton, ViewerControls, Label, vo, errMsg } from './common.jsx';
 
 const ENVS = 'equation\\*?|align\\*?|gather\\*?|alignat\\*?';
 const MATH = new RegExp(String.raw`\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|(\\begin\{(${ENVS})\}[\s\S]+?\\end\{\5\})|(?<!\\)\$([^$\n]+?)(?<!\\)\$`, 'g');
@@ -24,19 +24,20 @@ function parse(src) {
 }
 
 export default function LatexViewer({ content, slot }) {
+  const t = useT();
   const [source, setSource] = useState(false);
   const { parts, ok, bad } = useMemo(() => parse(content), [content]);
   const fallback = source || ok === 0;
   return (
-    <div className="h-full overflow-auto bg-white">
+    <div className="h-full overflow-auto bg-paper">
       <ViewerControls slot={slot}>
-        <ToolButton icon="pi-eye" title="Rendered math" className={vo(1)} active={!fallback} disabled={ok === 0} onClick={() => setSource(false)} />
-        <ToolButton icon="pi-code" title="Source" className={vo(2)} active={fallback} onClick={() => setSource(true)} />
-        <Label className={vo(3,true)}>{ok} rendered{bad ? ` · ${bad} unsupported` : ''}</Label>
+        <ToolButton icon="pi-eye" title={t('v.latex.rendered')} className={vo(1)} active={!fallback} disabled={ok === 0} onClick={() => setSource(false)} />
+        <ToolButton icon="pi-code" title={t('v.latex.source')} className={vo(2)} active={fallback} onClick={() => setSource(true)} />
+        <Label className={vo(3, true)}>{bad ? t('v.latex.countBad', { ok, bad }) : t('v.latex.count', { ok })}</Label>
       </ViewerControls>
       <div className="mx-auto max-w-[52rem] px-8 py-6">
         <p className="mb-4 rounded bg-chrome px-3 py-1.5 text-xs text-mute">
-          {ok === 0 ? 'No math expressions KaTeX can render were found, so the source is shown.' : 'KaTeX renders math only. This is not a compiled LaTeX document; text outside math is shown as written.'}
+          {ok === 0 ? t('v.latex.none') : t('v.latex.note')}
         </p>
         {fallback ? <pre className="whitespace-pre-wrap font-mono text-[13px] leading-relaxed">{content}</pre> : (
           <div className="whitespace-pre-wrap text-[15px] leading-relaxed">

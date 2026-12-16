@@ -22,10 +22,10 @@ function insertPair(view, open, close) {
 const pair = (id, open, close, title) => ({ id, label: open + close, title, supported: (s) => bracketsOf(s).includes(open), run: (v) => insertPair(v, open, close) });
 
 export const CODE_TOOLS = [
-  pair('parens', '(', ')', 'Insert parentheses'), pair('square', '[', ']', 'Insert square brackets'), pair('curly', '{', '}', 'Insert curly braces'),
-  pair('dquote', '"', '"', 'Insert double quotes'), pair('squote', "'", "'", 'Insert single quotes'),
-  { id: 'comment', icon: 'pi-comment', title: 'Toggle line comment', supported: hasLine, run: (v) => toggleComment(v) },
-  { id: 'blockComment', icon: 'pi-comments', title: 'Toggle block comment', supported: hasBlock, run: (v) => toggleBlockComment(v) },
+  pair('parens', '(', ')', 'tool.parens'), pair('square', '[', ']', 'tool.square'), pair('curly', '{', '}', 'tool.curly'),
+  pair('dquote', '"', '"', 'tool.dquote'), pair('squote', "'", "'", 'tool.squote'),
+  { id: 'comment', icon: 'pi-comment', title: 'tool.comment', supported: hasLine, run: (v) => toggleComment(v) },
+  { id: 'blockComment', icon: 'pi-comments', title: 'tool.blockComment', supported: hasBlock, run: (v) => toggleBlockComment(v) },
   // Planned, language-aware extras (hidden until their behavior is defined by language configuration):
   { id: 'backslash', planned: true }, { id: 'dash', planned: true },
 ];

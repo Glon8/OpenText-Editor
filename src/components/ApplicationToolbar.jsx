@@ -6,6 +6,8 @@ import FileDropdown from './FileDropdown.jsx';
 import OptionsDropdown from './OptionsDropdown.jsx';
 import HelpDropdown from './HelpDropdown.jsx';
 import ToolbarPositionController from './ToolbarPositionController.jsx';
+import EditTools from './EditTools.jsx';
+import { useT } from '../lib/settings.jsx';
 
 const SHELL = {
   top: 'border-b', bottom: 'border-t', left: 'border-r', right: 'border-l',
@@ -13,7 +15,8 @@ const SHELL = {
 };
 const PLACEMENT = { top: 'below', floating: 'below', bottom: 'above', left: 'right', right: 'left' };
 
-export default function ApplicationToolbar({ position, onPosition, floatPos, onFloatMove, config, viewMode, onViewMode, view, file, help, code, linked, onSlot }) {
+export default function ApplicationToolbar({ position, onPosition, floatPos, onFloatMove, config, viewMode, onViewMode, view, file, help, code, linked, hasSelection, onNotify, onSlot }) {
+  const t = useT();
   const [openId, setOpenId] = useState(null);
   const root = useRef(null);
   const vertical = position === 'left' || position === 'right';
@@ -40,11 +43,11 @@ export default function ApplicationToolbar({ position, onPosition, floatPos, onF
   const Sep = () => <span aria-hidden className={vertical ? 'my-0.5 h-px w-full bg-line' : 'mx-1 h-5 w-px bg-line'} />;
 
   return (
-    <header ref={root} aria-label="Application toolbar" style={position === 'floating' ? { left: floatPos.x, top: floatPos.y } : undefined}
+    <header ref={root} aria-label={t('tb.aria')} style={position === 'floating' ? { left: floatPos.x, top: floatPos.y } : undefined}
       className={`shrink-0 border-line bg-chrome ${SHELL[position]} ${vertical ? 'flex flex-col' : ''}`}>
       <div className={vertical ? 'flex w-[104px] flex-1 flex-col items-stretch gap-1.5 p-1.5' : 'flex flex-wrap items-center gap-x-1 gap-y-1 px-2 py-1'}>
         {position === 'floating' && (
-          <div role="button" tabIndex={0} title="Drag to move (or use arrow keys)" aria-label="Move toolbar" onPointerDown={startDrag} onKeyDown={gripKey}
+          <div role="button" tabIndex={0} title={t('tb.moveTitle')} aria-label={t('tb.move')} onPointerDown={startDrag} onKeyDown={gripKey}
             className="tb cursor-grab touch-none select-none"><i className="pi pi-ellipsis-v text-xs" /><i className="pi pi-ellipsis-v -ml-2 text-xs" /></div>
         )}
         <div className={`flex ${vertical ? 'flex-col items-stretch' : 'items-center'} gap-0.5`}>
@@ -54,12 +57,13 @@ export default function ApplicationToolbar({ position, onPosition, floatPos, onF
         </div>
         <Sep />
         {special
-          ? <div ref={onSlot} aria-label="Viewer controls" data-v={vertical ? '' : undefined} className={vertical ? 'grid grid-cols-2 gap-0.5' : 'flex flex-wrap items-center gap-0.5'} />
+          ? <div ref={onSlot} aria-label={t('tb.viewerControls')} data-v={vertical ? '' : undefined} className={vertical ? 'grid grid-cols-2 gap-0.5' : 'flex flex-wrap items-center gap-0.5'} />
           : <EditorModeSwitcher current={mode} available={modes} onChange={onViewMode} vertical={vertical} />}
         {hasMd && config.canFormat && (<><Sep /><MarkdownToolbar view={view} enabled={mdActive} linked={linked} vertical={vertical} {...dd} /></>)}
         {config.displayMode === 'code' && (<><Sep /><CodeToolbar view={view} config={config} vertical={vertical} {...code} /></>)}
+        {!special && (hasMd || config.displayMode === 'code') && (<><Sep /><EditTools view={view} hasSelection={hasSelection} vertical={vertical} onNotify={onNotify} /></>)}
         <div className={vertical ? 'mt-auto flex items-center justify-between border-t border-line pt-1.5' : 'ml-auto flex items-center'}>
-          {position === 'floating' && <span className="mr-1 text-[11px] text-mute">Floating</span>}
+          {position === 'floating' && <span className="mr-1 text-[11px] text-mute">{t('tb.floating')}</span>}
           <ToolbarPositionController {...dd} anchorBottom={vertical} position={position} onChange={onPosition} />
         </div>
       </div>

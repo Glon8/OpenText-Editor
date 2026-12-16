@@ -27,7 +27,7 @@ export default function Dropdown({ id, openId, setOpenId, placement = 'below', a
   const panelStyle = autoFlip ? { ...(alignEnd ? { right: -adj.dx } : { left: adj.dx }), ...(adj.maxH ? { maxHeight: adj.maxH, overflowY: 'auto' } : {}) } : undefined;
   useEffect(() => {
     if (!open) return;
-    panel.current?.querySelector('[role="menuitem"]:not(:disabled)')?.focus();
+    panel.current?.querySelector('[role^="menuitem"]:not(:disabled)')?.focus();
     const down = (e) => { if (!root.current?.contains(e.target)) setOpenId(null); };
     const key = (e) => { if (e.key === 'Escape') { setOpenId(null); root.current?.querySelector('button')?.focus(); } };
     document.addEventListener('pointerdown', down); document.addEventListener('keydown', key);
@@ -36,7 +36,7 @@ export default function Dropdown({ id, openId, setOpenId, placement = 'below', a
 
   const nav = (e) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    const items = [...panel.current.querySelectorAll('[role="menuitem"]:not(:disabled)')];
+    const items = [...panel.current.querySelectorAll('[role^="menuitem"]:not(:disabled)')];
     const i = items.indexOf(document.activeElement);
     items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
     e.preventDefault();
@@ -44,14 +44,14 @@ export default function Dropdown({ id, openId, setOpenId, placement = 'below', a
   return (
     <div ref={root} className={`relative ${className}`}>
       <button type="button" title={title || label} aria-haspopup="menu" aria-expanded={open}
-        onClick={() => setOpenId(open ? null : id)} className={`tb ${open ? 'bg-black/[.09]' : ''} ${label ? 'px-2' : ''}`}>
+        onClick={() => setOpenId(open ? null : id)} className={`tb ${open ? 'bg-ink/[.09]' : ''} ${label ? 'px-2' : ''}`}>
         {icon && <i className={`pi ${icon} text-[13px]`} />}{glyph}
         {label && <span>{label}</span>}
         <i className="pi pi-chevron-down text-[8px] opacity-60" />
       </button>
       {open && (
         <div ref={panel} role="menu" onKeyDown={nav} style={panelStyle}
-          className={`menu-pop absolute z-50 overflow-hidden rounded-md border border-line bg-white py-1 shadow-lg ${anchorBottom ? (alignEnd ? PLACE_END : PLACE)[eff].replace('top-0', 'bottom-0') : (alignEnd ? PLACE_END : PLACE)[eff]} ${panelClass}`}>
+          className={`menu-pop absolute z-50 overflow-hidden rounded-md border border-line bg-paper py-1 shadow-lg ${anchorBottom ? (alignEnd ? PLACE_END : PLACE)[eff].replace('top-0', 'bottom-0') : (alignEnd ? PLACE_END : PLACE)[eff]} ${panelClass}`}>
           {typeof children === 'function' ? children(() => setOpenId(null)) : children}
         </div>
       )}

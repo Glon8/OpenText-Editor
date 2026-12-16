@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { RTFJS } from 'rtf.js';
 import { scrubDom } from '../../lib/scrub.js';
-import { Notice, errText } from './common.jsx';
+import { useT } from '../../lib/settings.jsx';
+import { Notice, errMsg } from './common.jsx';
 
 export default function RtfViewer({ bytes }) {
+  const t = useT();
   const host = useRef(null), [st, setSt] = useState({ loading: true, error: null });
   useEffect(() => {
     let dead = false;
@@ -18,10 +20,10 @@ export default function RtfViewer({ bytes }) {
     return () => { dead = true; };
   }, [bytes]);
   return (
-    <div className="relative h-full overflow-auto bg-[#dfe3ea] p-6">
-      {st.error && <div className="absolute inset-0 bg-white"><Notice error text={`Could not render this RTF file: ${errText(st.error)}`} /></div>}
-      {st.loading && <Notice text="Rendering document…" />}
-      <div ref={host} className="mx-auto min-h-[60%] max-w-[52rem] bg-white p-12 text-[14px] leading-relaxed text-black shadow-md" />
+    <div className="relative h-full overflow-auto bg-well p-6">
+      {st.error && <div className="absolute inset-0 bg-paper"><Notice error text={t('v.rtf.error', { msg: errMsg(st.error, t) })} /></div>}
+      {st.loading && <Notice text={t('v.rtf.rendering')} />}
+      <div ref={host} className="mx-auto min-h-[60%] max-w-[52rem] bg-paper p-12 text-[14px] leading-relaxed text-black shadow-md" />
     </div>
   );
 }
