@@ -36,7 +36,8 @@ export default function Dropdown({ id, openId, setOpenId, placement = 'below', a
 
   const nav = (e) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    const items = [...panel.current.querySelectorAll('[role^="menuitem"]:not(:disabled)')];
+    if (e.target.tagName === 'INPUT') return; // a focused slider uses its own arrow keys; Tab leaves it
+    const items = [...panel.current.querySelectorAll('[role^="menuitem"]:not(:disabled), input[type="range"]')];
     const i = items.indexOf(document.activeElement);
     items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
     e.preventDefault();

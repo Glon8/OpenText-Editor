@@ -20,7 +20,7 @@ export default function RtfViewer({ bytes }) {
     return () => { dead = true; };
   }, [bytes]);
   return (
-    <div className="relative h-full overflow-auto bg-well p-6">
+    <div className="relative h-full overflow-auto bg-viewer p-6">
       {st.error && <div className="absolute inset-0 bg-paper"><Notice error text={t('v.rtf.error', { msg: errMsg(st.error, t) })} /></div>}
       {st.loading && <Notice text={t('v.rtf.rendering')} />}
       <div ref={host} className="mx-auto min-h-[60%] max-w-[52rem] bg-paper p-12 text-[14px] leading-relaxed text-black shadow-md" />

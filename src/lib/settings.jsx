@@ -6,7 +6,7 @@ export const FONT_MIN = 25, FONT_MAX = 200, FONT_STEP = 25, FONT_DEFAULT = 100;
 export const LANGUAGES = [{ id: 'en', name: 'English' }, { id: 'ru', name: 'Русский' }]; // shown in their own language
 const clamp = (v) => Math.max(FONT_MIN, Math.min(FONT_MAX, v));
 const noop = () => {};
-const DEFAULTS = { theme: 'light', lang: 'en', showStatus: true, fontScale: FONT_DEFAULT, setTheme: noop, toggleTheme: noop, setLang: noop, setShowStatus: noop, stepFont: noop, resetFont: noop };
+const DEFAULTS = { theme: 'light', lang: 'en', showStatus: true, fontScale: FONT_DEFAULT, setTheme: noop, toggleTheme: noop, setLang: noop, setShowStatus: noop, stepFont: noop, resetFont: noop, setFontScale: noop };
 const Ctx = createContext(DEFAULTS);
 
 /** Application preferences. Each persists in localStorage; invalid stored values fall back to the defaults. */
@@ -30,6 +30,7 @@ export function SettingsProvider({ children }) {
     toggleTheme: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')),
     stepFont: (dir) => setFont((f) => clamp((Number.isFinite(f) ? f : FONT_DEFAULT) + dir * FONT_STEP)),
     resetFont: () => setFont(FONT_DEFAULT),
+    setFontScale: (v) => setFont(clamp(Number(v) || FONT_DEFAULT)),
   }), [theme, lang, showStatus, fontScale, setTheme, setLang, setShowStatus, setFont]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

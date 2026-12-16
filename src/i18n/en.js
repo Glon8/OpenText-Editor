@@ -20,7 +20,7 @@ export default {
   'tool.comment': "Toggle line comment", 'tool.blockComment': "Toggle block comment",
   'edit.aria': "Editing tools", 'edit.copy': "Copy", 'edit.cut': "Cut", 'edit.paste': "Paste", 'edit.selectAll': "Select all", 'edit.dateTime': "Insert date and time", 'edit.find': "Find",
   'edit.pasteBlocked': "Paste was blocked by clipboard permissions. Use the keyboard paste shortcut instead.", 'edit.copyFail': "Could not use the clipboard: {msg}",
-  'opt.appearance': "Appearance", 'opt.light': "Light Mode", 'opt.dark': "Dark Mode", 'opt.language': "Language", 'opt.statusBar': "Status bar",
+  'opt.appearance': "Appearance", 'opt.section.prefs': "Preferences", 'opt.section.display': "Display & System", 'opt.langTitle': "Language: {name} (click to switch)", 'opt.light': "Light Mode", 'opt.dark': "Dark Mode", 'opt.language': "Language", 'opt.statusBar': "Status bar",
   'opt.fontSize': "Editor font size", 'opt.fontDecrease': "Decrease font size", 'opt.fontIncrease': "Increase font size", 'opt.fontReset': "Reset to 100%",
   'status.chars': "Characters", 'status.ln': "Ln", 'status.col': "Col", 'status.unsaved': "Unsaved changes", 'status.saved': "No unsaved changes", 'status.readOnly': "read-only",
   'help.about': "About", 'help.shortcuts': "Keyboard Shortcuts", 'help.github': "GitHub Repository",

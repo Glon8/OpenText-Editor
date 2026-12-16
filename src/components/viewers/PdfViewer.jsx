@@ -69,7 +69,7 @@ export default function PdfViewer({ bytes, slot }) {
     setCur(Math.min(n, total));
   };
   return (
-    <div ref={root} className="h-full bg-well">
+    <div ref={root} className="h-full bg-viewer">
       <ViewerControls slot={slot}>
         <ToolButton icon="pi-chevron-up" title={t('v.pdf.prev')} className={vo(3)} disabled={cur <= 1} onClick={() => go(cur - 1)} />
         <input aria-label={t('v.pdf.page')} value={cur} onChange={(e) => /^\d*$/.test(e.target.value) && e.target.value && go(+e.target.value)}

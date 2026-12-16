@@ -12,7 +12,7 @@ export default function OdtViewer({ bytes }) {
   if (loading) return <Notice text={t('v.odt.reading')} />;
   if (error) return <Notice error text={t('v.odt.error', { msg: errMsg(error, t) })} />;
   return (
-    <div className="h-full overflow-auto bg-well p-6">
+    <div className="h-full overflow-auto bg-viewer p-6">
       {data.skipped > 0 && <p className="mx-auto mb-3 max-w-[52rem] rounded bg-amber-50 px-3 py-1.5 text-xs text-amber-900">{t('v.odt.skipped', { n: data.skipped })}</p>}
       <div ref={host} className="odt mx-auto min-h-[60%] max-w-[52rem] whitespace-pre-wrap bg-paper p-12 text-[15px] leading-relaxed text-black shadow-md" />
     </div>

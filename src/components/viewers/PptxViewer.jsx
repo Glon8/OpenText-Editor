@@ -22,7 +22,7 @@ export default function PptxViewer({ bytes, slot }) {
   const v = () => viewer.current;
   const setMode = (mode) => { v().setMode(mode); setSt((s) => ({ ...s, mode })); setTimeout(() => scrubDom(v().element), 50); };
   return (
-    <div className="relative h-full bg-well">
+    <div className="relative h-full bg-viewer">
       {st.error && <div className="absolute inset-0 z-10"><Notice error text={t('v.pptx.error', { msg: errMsg(st.error, t) })} /></div>}
       {st.loading && <div className="absolute inset-0 z-10"><Notice text={t('v.pptx.rendering')} /></div>}
       <ViewerControls slot={slot}>

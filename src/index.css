@@ -4,6 +4,10 @@
 :root, .scheme-light { --chrome: 236 239 244; --line: 211 217 227; --ink: 27 34 48; --mute: 102 112 134; --accent: 15 118 110; --paper: 255 255 255; --soft: 243 245 248; --well: 223 227 234; color-scheme: light; }
 .dark { --chrome: 27 32 41; --line: 45 53 68; --ink: 223 229 239; --mute: 141 151 171; --accent: 52 183 168; --paper: 20 24 31; --soft: 30 36 46; --well: 15 19 24; color-scheme: dark; }
 .scheme-light { color: rgb(var(--ink)); }
+/* Surround behind documents in the viewers. Deliberately NOT re-declared in .scheme-light, so it follows the app
+   theme while the documents themselves stay light. Used only by the viewers' outer wrappers (bg-viewer). */
+:root { --viewer-bg: 223 227 234; }
+.dark { --viewer-bg: 15 19 24; }
 html, body, #root { height: 100%; }
 body { @apply bg-chrome font-ui text-ink antialiased overflow-hidden; }
 @layer components {

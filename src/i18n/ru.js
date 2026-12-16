@@ -20,7 +20,7 @@ export default {
   'tool.comment': "Закомментировать строку", 'tool.blockComment': "Блочный комментарий",
   'edit.aria': "Инструменты редактирования", 'edit.copy': "Копировать", 'edit.cut': "Вырезать", 'edit.paste': "Вставить", 'edit.selectAll': "Выделить всё", 'edit.dateTime': "Вставить дату и время", 'edit.find': "Найти",
   'edit.pasteBlocked': "Вставка заблокирована настройками доступа к буферу обмена. Используйте сочетание клавиш для вставки.", 'edit.copyFail': "Не удалось использовать буфер обмена: {msg}",
-  'opt.appearance': "Оформление", 'opt.light': "Светлая тема", 'opt.dark': "Тёмная тема", 'opt.language': "Язык", 'opt.statusBar': "Строка состояния",
+  'opt.appearance': "Оформление", 'opt.section.prefs': "Предпочтения", 'opt.section.display': "Экран и система", 'opt.langTitle': "Язык: {name} (нажмите для переключения)", 'opt.light': "Светлая тема", 'opt.dark': "Тёмная тема", 'opt.language': "Язык", 'opt.statusBar': "Строка состояния",
   'opt.fontSize': "Размер шрифта редактора", 'opt.fontDecrease': "Уменьшить шрифт", 'opt.fontIncrease': "Увеличить шрифт", 'opt.fontReset': "Сбросить до 100%",
   'status.chars': "Символов", 'status.ln': "Стр", 'status.col': "Стлб", 'status.unsaved': "Есть несохранённые изменения", 'status.saved': "Несохранённых изменений нет", 'status.readOnly': "только чтение",
   'help.about': "О программе", 'help.shortcuts': "Сочетания клавиш", 'help.github': "Репозиторий GitHub",
