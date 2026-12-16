@@ -1,51 +1,127 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
-import "./App.css";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import ApplicationToolbar from './components/ApplicationToolbar.jsx';
+import DocumentDisplay from './components/DocumentDisplay.jsx';
+import StatusBar from './components/StatusBar.jsx';
+import usePersistentState from './lib/usePersistentState.js';
+import { extensionOf, getExtensionConfig } from './extensions/registry.js';
+import * as fsLayer from './fs/fileSystem.js';
 
-function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+const WELCOME = `# Welcome
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
+Write **Markdown**, see it rendered in *Split* mode, and use the toolbar like a word processor. Every button edits the plain-text source.
+
+- Select text and press **B**, *I*, ~~S~~ or ==highlight==
+- Pick a heading style from the **H** menu
+- Open a \`.js\`, \`.py\` or \`.rs\` file for syntax highlighting
+
+> Move the toolbar anywhere with the arrow button at its right edge.
+`;
+let counter = 0;
+const makeDoc = (name, content, handle = null) => ({ id: ++counter, name, content, saved: content, handle });
+const isText = (name) => getExtensionConfig(extensionOf(name)).displayMode !== 'special';
+const DEFAULT_ORDER = ['new', 'load', 'save', 'saveAs', 'recent'];
+
+export default function App() {
+  const [doc, setDoc] = useState(() => makeDoc('Untitled.md', WELCOME));
+  const [viewMode, setViewMode] = useState('split');
+  const [position, setPosition] = usePersistentState('toolbar.position', 'top');
+  const [floatPos, setFloatPos] = usePersistentState('toolbar.float', { x: 96, y: 96 });
+  const [order, setOrder] = usePersistentState('file.order', DEFAULT_ORDER);
+  const [recent, setRecent] = useState([]);
+  const [wrap, setWrap] = useState(false);
+  const [status, setStatus] = useState(null);
+  const [view, setView] = useState(null);
+
+  const config = getExtensionConfig(extensionOf(doc.name));
+  const dirty = doc.content !== doc.saved;
+  const timer = useRef(null);
+  const flash = useCallback((kind, text) => { setStatus({ kind, text }); clearTimeout(timer.current); timer.current = setTimeout(() => setStatus(null), 5000); }, []);
+  const orderSafe = DEFAULT_ORDER.every((k) => order.includes(k)) && order.length === DEFAULT_ORDER.length ? order : DEFAULT_ORDER;
+
+  const confirmDiscard = () => !dirty || window.confirm('Discard unsaved changes?');
+  const replaceDoc = (d) => { setDoc(d); setViewMode('markdown'); setView(null); };
+  const remember = (name, handle, content) => setRecent((r) => [{ name, handle, content }, ...r.filter((x) => x.name !== name)].slice(0, 8));
+
+  const actions = {
+    newFile() { if (confirmDiscard()) replaceDoc(makeDoc('Untitled.md', '')); },
+    async loadFile() {
+      if (!confirmDiscard()) return;
+      try {
+        const f = await fsLayer.openFile({ isText });
+        if (!f) return;
+        replaceDoc(makeDoc(f.name, f.content, f.handle)); remember(f.name, f.handle, f.content); flash('info', `Opened ${f.name}`);
+      } catch (e) { flash('error', `Could not open file: ${e.message}`); }
+    },
+    async saveFile() {
+      if (!config.canSave) return;
+      const written = doc.content;
+      try {
+        const r = await fsLayer.saveFile(doc.handle, doc.name, written);
+        if (r) afterSave(r, written);
+      } catch (e) { flash('error', `Not saved: ${e.message}`); }
+    },
+    async saveAs() {
+      if (!config.canSave) return;
+      const written = doc.content;
+      try {
+        const r = await fsLayer.saveFileAs(doc.name, written);
+        if (r) afterSave(r, written);
+      } catch (e) { flash('error', `Not saved: ${e.message}`); }
+    },
+  };
+  function afterSave(r, written) {
+    if (r.downloaded) return flash('info', `Downloaded ${r.name}. This browser cannot write to the original location, so the document is still marked unsaved.`);
+    setDoc((d) => ({ ...d, name: r.name, handle: r.handle, saved: written })); remember(r.name, r.handle, written);
+    flash('ok', `Saved ${r.name}`);
+  }
+  async function openRecent(r) {
+    if (!confirmDiscard()) return;
+    try {
+      const f = r.handle ? await fsLayer.reopen(r.handle, isText) : { name: r.name, content: r.content, handle: null };
+      replaceDoc(makeDoc(f.name, f.content, f.handle)); remember(f.name, f.handle, f.content); flash('info', `Opened ${f.name}`);
+    } catch (e) { flash('error', `Could not reopen ${r.name}: ${e.message}`); }
+  }
+  function formatJson() {
+    if (!view) return;
+    try {
+      const text = JSON.stringify(JSON.parse(view.state.doc.toString()), null, 2);
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
+    } catch (e) { flash('error', `Cannot format: invalid JSON (${e.message})`); }
   }
 
+  const latest = useRef(actions); latest.current = actions;
+  useEffect(() => {
+    const onKey = (e) => {
+      const mod = e.ctrlKey || e.metaKey;
+      if (!mod) return;
+      const run = (fn) => { e.preventDefault(); fn(); };
+      if (e.code === 'KeyS') run(e.shiftKey ? latest.current.saveAs : latest.current.saveFile);
+      else if (e.code === 'KeyO') run(latest.current.loadFile);
+      else if (e.code === 'KeyN' && e.altKey) run(latest.current.newFile);
+    };
+    window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  useEffect(() => {
+    const warn = (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } };
+    window.addEventListener('beforeunload', warn); return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  const LAYOUT = { top: 'flex-col', bottom: 'flex-col-reverse', left: 'flex-row', right: 'flex-row-reverse', floating: 'flex-col' };
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
-
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
-    </main>
+    <div className={`relative flex h-full w-full ${LAYOUT[position]}`}>
+      <ApplicationToolbar
+        position={position} onPosition={setPosition} floatPos={floatPos} onFloatMove={setFloatPos}
+        config={config} viewMode={viewMode} onViewMode={setViewMode} view={view}
+        file={{ order: orderSafe, onReorder: setOrder, recent, onOpenRecent: openRecent, actions, canSave: config.canSave }}
+        code={{ wrap, onWrap: () => setWrap((w) => !w), onFormatJson: formatJson }}
+      />
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="min-h-0 flex-1">
+          <DocumentDisplay doc={doc} config={config} viewMode={viewMode} wrap={wrap} onViewReady={setView}
+            onChange={(content) => setDoc((d) => ({ ...d, content }))} />
+        </div>
+        <StatusBar doc={doc} dirty={dirty} config={config} viewMode={viewMode} status={status} />
+      </main>
+    </div>
   );
 }
-
-export default App;
