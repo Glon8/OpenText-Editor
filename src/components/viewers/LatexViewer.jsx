@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
+import { useT } from '../../lib/settings.jsx';
 import { ToolButton, ViewerControls, Label, vo, errMsg } from './common.jsx';
 
 const ENVS = 'equation\\*?|align\\*?|gather\\*?|alignat\\*?';

@@ -30,7 +30,7 @@ export default function OptionsDropdown(props) {
   const langName = LANGUAGES.find((l) => l.id === s.lang)?.name;
   return (
     <Dropdown {...props} id="options" label={t('menu.options')} panelClass="min-w-64">
-      {(close) => (<>
+      {() => (<>
         <Section first label={t('opt.appearance')}>
           <button role="menuitemcheckbox" aria-checked={dark} type="button" className="mi" title={`${t('opt.dark')} (${shortcutLabel('theme')})`} onClick={s.toggleTheme}>
             <i className={`pi ${dark ? 'pi-moon' : 'pi-sun'} w-4 text-mute`} aria-hidden /><span className="flex-1">{t('opt.dark')}</span><Switch on={dark} />
@@ -55,7 +55,7 @@ export default function OptionsDropdown(props) {
           </button>
         </Section>
         <Section label={t('opt.section.display')}>
-          <button role="menuitemcheckbox" aria-checked={s.showStatus} type="button" className="mi" onClick={() => { s.setShowStatus(!s.showStatus); close(); }}>
+          <button role="menuitemcheckbox" aria-checked={s.showStatus} type="button" className="mi" onClick={() => s.setShowStatus(!s.showStatus)}>
             <i className="pi pi-minus w-4 text-mute" aria-hidden /><span className="flex-1">{t('opt.statusBar')}</span><Check on={s.showStatus} />
           </button>
         </Section>

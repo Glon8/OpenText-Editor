@@ -40,6 +40,12 @@ export const SHORTCUTS = [
   S('moveLine', 'code', ['Alt', '↑ / ↓']),
   S('copyLine', 'code', ['Shift', 'Alt', '↑ / ↓']),
   S('deleteLine', 'code', ['Shift', 'Mod', 'K']),
+
+  // PowerPoint viewer: built-in keys of the slide viewer, active while the slides have focus.
+  S('pptxNext', 'preview', ['→ / ↓ / PgDn / Space']),
+  S('pptxPrev', 'preview', ['← / ↑ / PgUp']),
+  S('pptxEnds', 'preview', ['Home / End']),
+  S('pptxFullscreen', 'preview', ['F']),
 ];
 
 export const CATEGORIES = ['general', 'text', 'code', 'preview'];
