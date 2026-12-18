@@ -25,10 +25,10 @@ export function extensionOf(filename = '') {
   const i = filename.lastIndexOf('.');
   return i > 0 || (i === 0 && filename.length > 1) ? filename.slice(i + 1).toLowerCase() : '';
 }
-/** Unknown extensions fall back to plain, editable, savable text. */
+/** Unregistered extensions fall back to the .txt entry: editable plain text with the Markdown tooling and view modes. */
 export function getExtensionConfig(ext) {
   const key = (ext || '').replace(/^\./, '').toLowerCase();
-  return { extension: key, ...(EXTENSIONS[key] || base) };
+  return { extension: key, ...(EXTENSIONS[key] || EXTENSIONS.txt) }; // unregistered extensions behave exactly like .txt
 }
 
 /** Which display component to use. Documents with `viewModes` pick between plain text and Markdown views. */

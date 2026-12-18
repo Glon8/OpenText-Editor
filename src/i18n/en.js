@@ -93,5 +93,5 @@ export default {
   'v.odt.reading': "Reading document…", 'v.odt.error': "Could not read this ODT file: {msg}", 'v.odt.skipped': "{n} unsupported element(s) (drawings, charts, formulas) were omitted.",
   'err.odtZip': "Not a valid ODT file (it is not a ZIP-based OpenDocument package).", 'err.odtContent': "Not a valid ODT file (content.xml is missing).", 'err.odtParse': "The document content could not be parsed.", 'err.odtNoText': "This file does not contain a text document.",
   'v.latex.rendered': "Rendered math", 'v.latex.source': "Source", 'v.latex.count': "{ok} rendered", 'v.latex.countBad': "{ok} rendered · {bad} unsupported",
-  'v.latex.none': "No math expressions KaTeX can render were found, so the source is shown.", 'v.latex.note': "KaTeX renders math only. This is not a compiled LaTeX document; text outside math is shown as written.",
+  'v.latex.none': "No math expressions KaTeX can render were found, so the source is shown.", 'v.latex.note': "Rendered with LaTeX.js, which supports a subset of LaTeX. Unsupported packages or commands cause an error, and the source is shown instead.", 'v.latex.rendering': "Rendering LaTeX…", 'v.latex.error': "LaTeX.js could not render this document: {msg}",
 };

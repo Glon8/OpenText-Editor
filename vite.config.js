@@ -1,11 +1,14 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { fileURLToPath } from 'node:url';
 import process from "node:process";
 const host = process.env.TAURI_DEV_HOST;
 
 // https://vite.dev/config/
 export default defineConfig(() => ({
-  plugins: [react()], 
+  plugins: [react()],
+  // latex.js ships its stylesheets/fonts outside its `exports` map; the alias lets the LaTeX viewer import them.
+    resolve: { alias: { '@latexjs': fileURLToPath(new URL('./node_modules/latex.js/dist', import.meta.url)) } },
   build: { target: 'esnext' }, 
   optimizeDeps: { exclude: ['pdfjs-dist'] },
 
