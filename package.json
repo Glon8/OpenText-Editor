@@ -32,7 +32,7 @@
     "docx-preview": "^0.4.1",
     "jszip": "^3.10.2",
     "katex": "^0.19.1",
-    "latex.js": "^0.12.6",
+    "latex.js": "^0.13.2",
     "marked": "^18.4.2",
     "papaparse": "^5.7.2",
     "pdfjs-dist": "^6.5.438",
@@ -49,5 +49,13 @@
     "postcss": "^8.5.35",
     "tailwindcss": "^3.4.19",
     "vite": "^8.4.4"
+  },
+  "overrides": {
+    "latex.js": {
+      "js-beautify": {
+        "glob": "14.0.6",
+        "minimatch": "11.0.19"
+      }
+    }
   }
 }
