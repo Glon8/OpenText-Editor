@@ -14,14 +14,18 @@ export default function SpreadsheetViewer({ bytes, slot }) {
     if (!names.length) throw Object.assign(new Error('no visible sheets'), { key: 'err.noSheets' });
     return { book, names };
   }, [bytes]);
-  const [idx, setIdx] = useState(0);
+  const [idx, setIdx] = useState(0), [wrap, setWrap] = useState(false);
   const sheet = useMemo(() => {
     if (!wb) return null;
     try {
       const ws = wb.book.Sheets[wb.names[idx]];
       const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' }); // formatted text, as displayed in Excel
-      const widths = (ws['!cols'] || []).map((c) => (c && (c.wpx || (c.wch && c.wch * 7))) || 0);
-      return { rows, widths };
+      // Original column widths / row heights (px), re-based to the first row/column that sheet_to_json starts from.
+      const range = ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']) : { s: { r: 0, c: 0 } };
+      const widths = [], heights = [];
+      (ws['!cols'] || []).forEach((c, abs) => { const w = c && (c.wpx || (c.wch && c.wch * 7 + 5)); if (w && abs >= range.s.c) widths[abs - range.s.c] = Math.round(w); });
+      (ws['!rows'] || []).forEach((r, abs) => { const h = r && (r.hpx || (r.hpt && (r.hpt * 4) / 3)); if (h && abs >= range.s.r) heights[abs - range.s.r] = Math.round(h); });
+      return { rows, widths, heights };
     } catch (e) { return { error: errText(e) }; }
   }, [wb, idx]);
 
@@ -34,9 +38,10 @@ export default function SpreadsheetViewer({ bytes, slot }) {
         <ToolButton icon="pi-chevron-left" title={t('v.xls.prev')} className={vo(2)} disabled={idx === 0} onClick={() => setIdx(idx - 1)} />
         <Label className={vo(1, true)}>{t('v.xls.sheet', { n: idx + 1, total: n })}</Label>
         <ToolButton icon="pi-chevron-right" title={t('v.xls.next')} className={vo(3)} disabled={idx >= n - 1} onClick={() => setIdx(idx + 1)} />
+        <ToolButton icon="pi-arrow-right-arrow-left" title={t('v.grid.wrap')} className={vo(4, true)} active={wrap} onClick={() => setWrap((w) => !w)} />
       </ViewerControls>
       <div className="min-h-0 flex-1">
-        {sheet?.error ? <Notice error text={t('v.xls.sheetError', { msg: sheet.error })} /> : <DataGrid key={idx} rows={sheet.rows} widths={sheet.widths} />}
+        {sheet?.error ? <Notice error text={t('v.xls.sheetError', { msg: sheet.error })} /> : <DataGrid key={idx} rows={sheet.rows} widths={sheet.widths} heights={sheet.heights} wrap={wrap} />}
       </div>
       <div role="tablist" aria-label={t('v.xls.sheets')} className="flex shrink-0 gap-px overflow-x-auto border-t border-line bg-chrome px-1 pt-1">
         {wb.names.map((name, i) => (

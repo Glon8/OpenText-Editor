@@ -30,6 +30,10 @@ export default function SplitDivider({ containerRef, ratio, onRatio, minPx, onCo
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onKeyDown={key}
       className="group relative z-10 cursor-col-resize touch-none bg-line outline-none transition-colors hover:bg-accent/60 focus-visible:bg-accent">
       <span className={`absolute inset-y-0 -left-1 -right-1 transition-colors ${state === 'edge' ? 'bg-accent/50' : state ? 'bg-accent/25' : ''}`} />
+      {/* Grip in the middle of the separator: purely visual; pointer events bubble to the separator, so dragging is unchanged. */}
+      <span aria-hidden className={`absolute left-1/2 top-1/2 z-20 flex h-9 w-3.5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border bg-paper shadow-sm transition-colors ${state ? 'border-accent text-accent' : 'border-line text-mute group-hover:border-accent group-hover:text-accent'}`}>
+        <i className="pi pi-ellipsis-v text-[9px]" />
+      </span>
     </div>
   );
 }

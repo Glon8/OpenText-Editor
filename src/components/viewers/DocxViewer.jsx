@@ -3,6 +3,7 @@ import { renderAsync } from 'docx-preview';
 import { scrubDom } from '../../lib/scrub.js';
 import { useT } from '../../lib/settings.jsx';
 import { useSettings } from '../../lib/settings.jsx';
+import { useDomFind, FindBar, FindButton } from './Find.jsx';
 import { Notice, ToolButton, ViewerControls, Label, errText, vo, errMsg } from './common.jsx';
 
 export default function DocxViewer({ bytes, slot }) {
@@ -30,10 +31,12 @@ export default function DocxViewer({ bytes, slot }) {
     })().catch((e) => !dead && setState({ loading: false, error: e }));
     return () => { dead = true; };
   }, [bytes]);
+  const find = useDomFind(() => host.current?.shadowRoot, [state.loading]);
   const fit = () => pageW && box.current && setZoom(Math.min(1.5, (box.current.clientWidth - 32) / pageW));
   const z = (f) => setZoom((v) => Math.max(0.25, Math.min(3, +(v * f).toFixed(2))));
   return (
     <div className="relative h-full bg-viewer">
+      <FindBar find={find} />
       {state.error && <div className="absolute inset-0 z-10"><Notice error text={t('v.docx.error', { msg: errMsg(state.error, t) })} /></div>}
       {state.loading && <div className="absolute inset-0 z-10"><Notice text={t('v.docx.rendering')} /></div>}
       <ViewerControls slot={slot}>
@@ -41,6 +44,7 @@ export default function DocxViewer({ bytes, slot }) {
         <Label className={vo(1, true)}>{Math.round(zoom * 100)}%</Label>
         <ToolButton icon="pi-search-plus" title={t('v.zoomIn')} className={vo(3)} onClick={() => z(1.15)} />
         <ToolButton icon="pi-arrows-h" title={t('v.fitWidth')} className={vo(4, true)} onClick={fit} />
+        <FindButton find={find} className={vo(10, true)} />
       </ViewerControls>
       <div ref={box} className="h-full overflow-auto" aria-label={t('v.docx.doc')}><div ref={host} style={{ zoom }} /></div>
     </div>

@@ -39,6 +39,6 @@ export const Label = ({ children, className = '' }) => (
 // row order (and optionally spans both columns). Horizontal and floating layouts ignore these classes.
 const ORDER = {
   1: '[[data-v]_&]:order-1', 2: '[[data-v]_&]:order-2', 3: '[[data-v]_&]:order-3', 4: '[[data-v]_&]:order-4', 5: '[[data-v]_&]:order-5',
-  6: '[[data-v]_&]:order-6', 7: '[[data-v]_&]:order-7', 8: '[[data-v]_&]:order-8', 9: '[[data-v]_&]:order-9',
+  6: '[[data-v]_&]:order-6', 7: '[[data-v]_&]:order-7', 8: '[[data-v]_&]:order-8', 9: '[[data-v]_&]:order-9', 10: '[[data-v]_&]:order-10',
 };
 export const vo = (n, span = false) => `${ORDER[n]} ${span ? '[[data-v]_&]:col-span-2' : ''}`;

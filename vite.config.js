@@ -8,8 +8,8 @@ const host = process.env.TAURI_DEV_HOST;
 export default defineConfig(() => ({
   plugins: [react()],
   // latex.js ships its stylesheets/fonts outside its `exports` map; the alias lets the LaTeX viewer import them.
-    resolve: { alias: { '@latexjs': fileURLToPath(new URL('./node_modules/latex.js/dist', import.meta.url)) } },
-  build: { target: 'esnext' }, 
+  resolve: { alias: { '@latexjs': fileURLToPath(new URL('./node_modules/latex.js/dist', import.meta.url)) } },
+  build: { target: 'esnext' },
   optimizeDeps: { exclude: ['pdfjs-dist'] },
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`

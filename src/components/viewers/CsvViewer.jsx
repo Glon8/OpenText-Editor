@@ -6,7 +6,7 @@ import { Notice, ToolButton, ViewerControls, Label, errText, useAsync, vo, errMs
 
 export default function CsvViewer({ content, slot }) {
   const t = useT();
-  const [hasHeader, setHasHeader] = useState(true);
+  const [hasHeader, setHasHeader] = useState(true), [wrap, setWrap] = useState(false);
   // Papa handles quoted fields, escaped quotes, embedded newlines, and auto-detects the delimiter.
   const { loading, error, data } = useAsync(() => Papa.parse(content, { skipEmptyLines: true }), [content]);
   const table = useMemo(() => {
@@ -22,9 +22,10 @@ export default function CsvViewer({ content, slot }) {
       <ViewerControls slot={slot}>
         <ToolButton icon="pi-table" active={hasHeader} title={t('v.csv.header')} className={vo(1, true)} onClick={() => setHasHeader((h) => !h)} />
         <Label className={vo(2, true)}>{t('v.csv.rows', { n: table.rows.length.toLocaleString(), d: delim })}</Label>
+        <ToolButton icon="pi-arrow-right-arrow-left" title={t('v.grid.wrap')} className={vo(3, true)} active={wrap} onClick={() => setWrap((w) => !w)} />
       </ViewerControls>
       {data.errors.length > 0 && <p className="shrink-0 border-b border-line bg-amber-50 px-3 py-1 text-xs text-amber-900">{t('v.csv.warn', { n: data.errors.length, msg: data.errors[0].message, row: data.errors[0].row + 1 })}</p>}
-      <div className="min-h-0 flex-1"><DataGrid rows={table.rows} header={table.header} /></div>
+      <div className="min-h-0 flex-1"><DataGrid rows={table.rows} header={table.header} wrap={wrap} /></div>
     </div>
   );
 }
