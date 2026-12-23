@@ -1,12 +1,11 @@
 use std::fs;
-use std::io;
 /*
     1. read file as bytes
     2. attempt to convert bytes to utf-8
     3. return the data, eg: String/bytes
 */
 #[tauri::command]
-pub fn read(path_ref: &str) -> io::Result<String, String> {
+pub fn read(path_ref: &str) -> Result<String, String> {
     if path_ref.is_empty() {
         return Err(format!("[Read File]\r\npath_ref is empty"));
     }
