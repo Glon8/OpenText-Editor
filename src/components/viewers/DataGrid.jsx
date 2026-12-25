@@ -18,7 +18,7 @@ const linesFor = (text, width) => {
  * by dragging the header / row-number edges (view-only; the data is never touched). `wrap` wraps cell text, widening
  * columns up to a limit and growing rows to fit; manual sizes always win over automatic ones.
  */
-export default function DataGrid({ rows, header = null, widths = [], heights = [], defaultWidth = 120, wrap = false }) {
+export default function DataGrid({ rows, header = null, widths = [], heights = [], defaultWidth = 120, wrap = false, find = null }) {
   const t = useT(), box = useRef(null), raf = useRef(0), measured = useRef(new Map());
   const [view, setView] = useState({ top: 0, h: 600 }), [tick, setTick] = useState(0);
   const [manualW, setManualW] = useState({}), [manualH, setManualH] = useState({});
@@ -77,6 +77,30 @@ export default function DataGrid({ rows, header = null, widths = [], heights = [
     if (changed) setTick((n) => n + 1);
   });
 
+  // Search: scroll the current match (row and column) into the visible area, below the sticky header and beside the row numbers.
+  useEffect(() => {
+    const cur = find?.current, el = box.current;
+    if (!cur || !el) return;
+    let top = el.scrollTop, left = el.scrollLeft;
+    const viewH = el.clientHeight, viewW = el.clientWidth;
+    if (cur.r >= 0) {
+      const y = ROW_H + tops[cur.r], h = rowHeight(cur.r);
+      if (y < top + ROW_H || y + h > top + viewH) top = Math.max(0, y - ROW_H - (viewH - ROW_H - h) / 2);
+    } else top = 0;
+    const x = NUM_W + W.slice(0, cur.c).reduce((a, b) => a + b, 0), w = W[cur.c] || defaultWidth;
+    if (x < left + NUM_W || x + w > left + viewW) left = Math.max(0, x - NUM_W - (viewW - NUM_W - w) / 2);
+    if (top !== el.scrollTop) el.scrollTop = top;
+    if (left !== el.scrollLeft) el.scrollLeft = left;
+    setView((v) => ({ ...v, top })); // render the rows around the new position right away
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [find?.current, find?.token]);
+  const hl = (r, c) => { // match styling: all matches, plus a stronger one for the current match
+    if (!find?.cells.has(r * 16384 + c)) return '';
+    const cur = find.current;
+    return cur && cur.r === r && cur.c === c ? ' bg-orange-300 text-[#1b2230] outline outline-2 -outline-offset-2 outline-orange-500' : ' bg-yellow-200 text-[#1b2230]';
+  };
+  const hlHead = (c) => (find?.headerCols.has(c) ? (find.current?.r === -1 && find.current.c === c ? ' !bg-orange-300 !text-[#1b2230]' : ' !bg-yellow-200 !text-[#1b2230]') : '');
+
   const drag = (e, get, set, min, max, axis) => { // shared pointer drag for column and row handles
     e.preventDefault(); e.stopPropagation();
     const el = e.currentTarget, p0 = axis === 'x' ? e.clientX : e.clientY, v0 = get();
@@ -96,7 +120,7 @@ export default function DataGrid({ rows, header = null, widths = [], heights = [
         <thead><tr style={{ height: ROW_H }}>
           <th className={`${th} left-0 z-20`} />
           {W.map((_, c) => (
-            <th key={c} className={`${th} truncate`}>
+            <th key={c} className={`${th} truncate${hlHead(c)}`}>
               {header ? header[c] ?? '' : colName(c)}
               <span role="separator" aria-orientation="vertical" data-col-resize={c} title={t('v.grid.resizeCol')}
                 onPointerDown={(e) => drag(e, () => W[c], (v) => setManualW((m) => ({ ...m, [c]: v })), MIN_COL, MAX_COL, 'x')}
@@ -119,11 +143,11 @@ export default function DataGrid({ rows, header = null, widths = [], heights = [
                     className="absolute bottom-0 left-0 h-1.5 w-full cursor-row-resize touch-none hover:bg-accent/60" />
                 </td>
                 {W.map((_, c) => wrap ? (
-                  <td key={c} dir="auto" className="border-b border-r border-line/60 px-2 py-1 align-top">
+                  <td key={c} dir="auto" className={`border-b border-r border-line/60 px-2 py-1 align-top${hl(i, c)}`}>
                     <div className="whitespace-pre-wrap break-words" style={manual != null ? { maxHeight: manual - PAD_Y, overflow: 'hidden' } : undefined}>{r[c] ?? ''}</div>
                   </td>
                 ) : (
-                  <td key={c} dir="auto" title={String(r[c] ?? '')} className="truncate border-b border-r border-line/60 px-2">{r[c] ?? ''}</td>
+                  <td key={c} dir="auto" title={String(r[c] ?? '')} className={`truncate border-b border-r border-line/60 px-2${hl(i, c)}`}>{r[c] ?? ''}</td>
                 ))}
               </tr>
             );

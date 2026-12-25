@@ -2,7 +2,7 @@
 /* Theme tokens (RGB triplets). .scheme-light re-declares the light values inside special document viewers,
    so PDF/DOCX/XLSX/... keep their original appearance in dark mode. */
 :root, .scheme-light { --chrome: 236 239 244; --line: 211 217 227; --ink: 27 34 48; --mute: 102 112 134; --accent: 15 118 110; --paper: 255 255 255; --soft: 243 245 248; --well: 223 227 234; color-scheme: light; }
-.dark { --chrome: 27 32 41; --line: 45 53 68; --ink: 223 229 239; --mute: 141 151 171; --accent: 52 183 168; --paper: 20 24 31; --soft: 30 36 46; --well: 15 19 24; color-scheme: dark; }
+.dark, .dark .scheme-app { --chrome: 27 32 41; --line: 45 53 68; --ink: 223 229 239; --mute: 141 151 171; --accent: 52 183 168; --paper: 20 24 31; --soft: 30 36 46; --well: 15 19 24; color-scheme: dark; }
 .scheme-light { color: rgb(var(--ink)); }
 /* Surround behind documents in the viewers. Deliberately NOT re-declared in .scheme-light, so it follows the app
    theme while the documents themselves stay light. Used only by the viewers' outer wrappers (bg-viewer). */
@@ -70,3 +70,7 @@ body { @apply bg-chrome font-ui text-ink antialiased overflow-hidden; }
 .cm-panel input[type=text], .cm-panel input:not([type]) { background: rgb(var(--paper)); border: 1px solid rgb(var(--line)); border-radius: 3px; padding: 2px 6px; }
 .cm-panel button { background: rgb(var(--soft)) !important; border: 1px solid rgb(var(--line)); border-radius: 3px; }
 .cm-tooltip { background: rgb(var(--paper)) !important; color: rgb(var(--ink)); border-color: rgb(var(--line)) !important; }
+
+/* Unified search bar inside CodeMirror: the panel host is a zero-height anchor, the bar floats at the top-right like in the viewers. */
+.cm-unified-search { position: relative; height: 0; }
+.cm-panels:has(> .cm-unified-search) { border: 0 !important; background: transparent !important; }

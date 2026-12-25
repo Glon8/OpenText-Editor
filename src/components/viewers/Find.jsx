@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import ToolButton from '../ToolButton.jsx';
+import SearchBar from '../SearchBar.jsx';
 import { findRanges, paint, clearPaint, scrollToRange } from '../../lib/domFind.js';
 import { shortcutLabel } from '../../config/shortcuts.js';
 import { useT } from '../../lib/settings.jsx';
@@ -48,24 +49,12 @@ export function FindButton({ find, className = '' }) {
     onClick={() => { find.ui.setOpen(!find.ui.open); setTimeout(() => find.ui.inputRef.current?.focus(), 0); }} />;
 }
 
-export function FindBar({ find }) {
-  const t = useT(), { ui, total, current } = find;
+/** Find bar of the document viewers: the shared SearchBar; `extras` adds file-specific controls (e.g. spreadsheet scope). */
+export function FindBar({ find, extras = null, status = null }) {
+  const { ui } = find;
   if (!ui.open) return null;
   return (
-    <div role="search" className="absolute right-5 top-3 z-30 flex items-center gap-1 rounded-md border border-line bg-paper px-2 py-1 text-xs text-ink shadow-lg">
-      <input ref={ui.inputRef} autoFocus value={ui.query} placeholder={t('find.placeholder')} aria-label={t('edit.find')}
-        onChange={(e) => ui.setQuery(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') { e.preventDefault(); e.shiftKey ? find.prev() : find.next(); }
-          else if (e.key === 'Escape') { e.preventDefault(); ui.setOpen(false); }
-        }}
-        className="h-6 w-44 rounded border border-line bg-paper px-2 text-ink outline-none focus:border-accent" />
-      <span className="min-w-[3.5rem] text-center tabular-nums text-mute" aria-live="polite">
-        {ui.query.trim() ? (total ? `${current} / ${total}` : t('find.none')) : ''}
-      </span>
-      <button type="button" className="tb h-6 min-w-6 px-0" title={t('find.prev')} aria-label={t('find.prev')} disabled={!total} onClick={find.prev}><i className="pi pi-chevron-up text-[10px]" /></button>
-      <button type="button" className="tb h-6 min-w-6 px-0" title={t('find.next')} aria-label={t('find.next')} disabled={!total} onClick={find.next}><i className="pi pi-chevron-down text-[10px]" /></button>
-      <button type="button" className="tb h-6 min-w-6 px-0" title={t('find.close')} aria-label={t('find.close')} onClick={() => ui.setOpen(false)}><i className="pi pi-times text-[10px]" /></button>
-    </div>
+    <SearchBar query={ui.query} onQuery={ui.setQuery} onNext={find.next} onPrev={find.prev} onClose={() => ui.setOpen(false)}
+      total={find.total} current={find.current} status={status} inputRef={ui.inputRef}>{extras}</SearchBar>
   );
 }

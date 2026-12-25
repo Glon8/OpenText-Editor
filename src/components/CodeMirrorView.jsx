@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Compartment, EditorState } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { indentWithTab } from '@codemirror/commands';
-import { searchKeymap } from '@codemirror/search';
+import { search, searchKeymap, searchPanelOpen, setSearchQuery } from '@codemirror/search';
+import CmSearchPanel from './CmSearchPanel.jsx';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags as g } from '@lezer/highlight';
 import { useSettings } from '../lib/settings.jsx';
@@ -36,6 +38,7 @@ export default function CodeMirrorView({ value, onChange, onSelection, syntax, r
   const onSelRef = useRef(onSelection); onSelRef.current = onSelection;
   const comp = useRef({ lang: new Compartment(), ro: new Compartment(), wrap: new Compartment(), live: new Compartment(), theme: new Compartment() });
   const { theme, fontScale } = useSettings();
+  const [panel, setPanel] = useState(null), [, setTick] = useState(0); // search panel host element + a counter that redraws it
 
   useEffect(() => {
     const c = comp.current, prose = variant !== 'code';
@@ -46,6 +49,8 @@ export default function CodeMirrorView({ value, onChange, onSelection, syntax, r
         extensions: [
           prose ? minimalSetup : basicSetup,
           keymap.of([...keys, ...(prose ? searchKeymap : [indentWithTab])]), // Markdown/Plain get the same search as Code
+          // Same search engine as before; only the panel is replaced by the shared SearchBar (rendered below through a portal).
+          search({ top: true, createPanel: () => { const dom = document.createElement('div'); dom.className = 'cm-unified-search'; return { dom, top: true, mount: () => setPanel(dom), destroy: () => setPanel(null) }; } }),
           c.theme.of(themeExt(theme === 'dark')),
           c.lang.of(languageFor(syntax)),
           c.ro.of([EditorState.readOnly.of(readOnly), EditorView.editable.of(!readOnly)]),
@@ -54,6 +59,7 @@ export default function CodeMirrorView({ value, onChange, onSelection, syntax, r
           EditorView.updateListener.of((u) => {
             if (u.docChanged) { last.current = u.state.doc.toString(); onChangeRef.current?.(last.current); }
             if (u.docChanged || u.selectionSet) onSelRef.current?.(cursorInfo(u.state, prose));
+            if (searchPanelOpen(u.state) && (u.docChanged || u.selectionSet || u.transactions.some((tr) => tr.effects.some((e) => e.is(setSearchQuery))))) setTick((n) => n + 1);
           }),
         ],
       }),
@@ -74,5 +80,10 @@ export default function CodeMirrorView({ value, onChange, onSelection, syntax, r
   useEffect(() => { view.current?.dispatch({ effects: comp.current.theme.reconfigure(themeExt(theme === 'dark')) }); }, [theme]);
   useEffect(() => { const id = requestAnimationFrame(() => view.current?.requestMeasure()); return () => cancelAnimationFrame(id); }, [fontScale]); // re-measure after text size changes
 
-  return <div ref={host} className={`h-full min-h-0 ${variant === 'prose' ? 'cm-prose' : variant === 'plain' ? 'cm-plain' : ''} ${live ? 'cm-live' : ''}`} />;
+  return (
+    <>
+      <div ref={host} className={`h-full min-h-0 ${variant === 'prose' ? 'cm-prose' : variant === 'plain' ? 'cm-plain' : ''} ${live ? 'cm-live' : ''}`} />
+      {panel && view.current && createPortal(<CmSearchPanel view={view.current} />, panel)}
+    </>
+  );
 }
