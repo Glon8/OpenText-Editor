@@ -60,12 +60,15 @@ export function findRanges(root, query, limit = 5000) {
 }
 
 const supports = () => typeof CSS !== 'undefined' && !!CSS.highlights && typeof Highlight !== 'undefined';
+
 const STYLE = '::highlight(docfind-all){background-color:#fde68a;color:#1b2230}::highlight(docfind-current){background-color:#f97316;color:#111}';
-function ensureStyle(scope) { // highlight pseudo-elements are styled from the tree scope that owns the text
+// highlight pseudo-elements are styled from the tree scope that owns the text
+function ensureStyle(scope) {
   const host = typeof ShadowRoot !== 'undefined' && scope instanceof ShadowRoot ? scope : document.head;
   if (host.querySelector('style[data-docfind]')) return;
   const s = document.createElement('style'); s.dataset.docfind = ''; s.textContent = STYLE; host.append(s);
 }
+
 export function paint(all, current, scope) {
   ensureStyle(scope || document);
   if (supports()) {
@@ -73,7 +76,9 @@ export function paint(all, current, scope) {
     if (current) { const h = new Highlight(current); h.priority = 1; CSS.highlights.set('docfind-current', h); } else CSS.highlights.delete('docfind-current');
   } else if (current) { const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(current); }
 }
+
 export function clearPaint() { if (supports()) { CSS.highlights.delete('docfind-all'); CSS.highlights.delete('docfind-current'); } }
+
 export function scrollToRange(r) {
   const el = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement;
   el?.scrollIntoView?.({ block: 'center', inline: 'nearest' });

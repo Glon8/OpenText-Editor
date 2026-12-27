@@ -4,6 +4,7 @@ import { EditorSelection } from '@codemirror/state';
 import { toggleComment, toggleBlockComment } from '@codemirror/commands';
 
 const DEFAULT_BRACKETS = ['(', '[', '{', "'", '"'];
+
 const head = (s) => s.selection.main.head;
 const bracketsOf = (state) => {
   const list = state.languageDataAt('closeBrackets', head(state)).flatMap((d) => d.brackets || []);
@@ -29,4 +30,5 @@ export const CODE_TOOLS = [
   // Planned, language-aware extras (hidden until their behavior is defined by language configuration):
   { id: 'backslash', planned: true }, { id: 'dash', planned: true },
 ];
+
 export const availableTools = (state) => CODE_TOOLS.filter((t) => !t.planned && t.supported(state));

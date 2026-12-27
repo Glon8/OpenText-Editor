@@ -43,4 +43,5 @@ export const editTools = {
   },
   find(v) { openSearchPanel(v); v.focus(); }, // the same CodeMirror search used by Code mode
 };
+
 export const EDIT_KEYS = SHORTCUTS.filter((s) => s.edit).map((s) => ({ key: s.cm, run: (v) => { editTools[s.edit](v); return true; } }));
