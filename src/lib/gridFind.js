@@ -4,35 +4,29 @@ const MAX_COL = 16383; // XFD
 const letters = (s) => [...s.toUpperCase()].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1; // A=0, Z=25, AA=26
 const tokens = (text) => text.trim().split(/[\s,;]+/).filter(Boolean);
 
+const parser = (type, text = '') => {
+  if (!text.trim() || !['r', 'c'].includes(type)) return { ranges: null, error: null };
+  const isRow = type === 'r';
+  const ranges = [];
+  for (const tok of tokens(text)) {
+    const m = (isRow ?
+      /^(\d{1,9})(?:-(\d{1,9}))?$/ :
+      /^([A-Za-z]{1,3})(?:[-:]([A-Za-z]{1,3}))?$/).exec(tok);
+    if (!m) return { ranges: null, error: tok };
+    const a = isRow ? +m[1] : letters(m[1]);
+    const b = m[2] ? (isRow ? +m[2] : letters(m[2])) : a;
+    if (isRow ? (a < 1 || b < a) :
+      (a > MAX_COL || b > MAX_COL || b < a)) return { ranges: null, error: tok };
+    ranges.push(isRow ? [a - 1, b - 1] : [a, b]);
+  }
+  return { ranges, error: null };
+}
 /** "A, C, E-G" -> { ranges: [[0,0],[2,2],[4,6]] }. Empty input -> no restriction. Invalid -> { error: <offending token> }. */
-export function parseColumns(text = '') {
-  if (!text.trim()) return { ranges: null, error: null };
-  const ranges = [];
-  for (const tok of tokens(text)) {
-    const m = /^([A-Za-z]{1,3})(?:[-:]([A-Za-z]{1,3}))?$/.exec(tok);
-    if (!m) return { ranges: null, error: tok };
-    const a = letters(m[1]), b = m[2] ? letters(m[2]) : a;
-    if (a > MAX_COL || b > MAX_COL || b < a) return { ranges: null, error: tok };
-    ranges.push([a, b]);
-  }
-  return { ranges, error: null };
-}
-
+export const parseColumns = (text = '') => parser('c', text);
 /** "2, 5, 10-20" -> { ranges: [[1,1],[4,4],[9,19]] } (1-based input). Empty input -> no restriction. Invalid -> { error }. */
-export function parseRows(text = '') {
-  if (!text.trim()) return { ranges: null, error: null };
-  const ranges = [];
-  for (const tok of tokens(text)) {
-    const m = /^(\d{1,9})(?:-(\d{1,9}))?$/.exec(tok);
-    if (!m) return { ranges: null, error: tok };
-    const a = +m[1], b = m[2] ? +m[2] : a;
-    if (a < 1 || b < a) return { ranges: null, error: tok };
-    ranges.push([a - 1, b - 1]);
-  }
-  return { ranges, error: null };
-}
-const within = (i, ranges) => !ranges || ranges.some(([a, b]) => i >= a && i <= b);
+export const parseRows = (text = '') => parser('r', text);
 
+const within = (i, ranges) => !ranges || ranges.some(([a, b]) => i >= a && i <= b);
 /**
  * Case-insensitive, partial-text search of the cell values. Both scopes empty = the whole sheet; otherwise a cell must be in
  * the given columns AND rows. Header cells (CSV with a header row) are searched only when no row scope is given.

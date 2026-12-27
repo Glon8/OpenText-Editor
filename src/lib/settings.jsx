@@ -3,10 +3,29 @@ import usePersistentState from './usePersistentState.js';
 import { translate } from '../i18n/index.js';
 
 export const FONT_MIN = 25, FONT_MAX = 200, FONT_STEP = 25, FONT_DEFAULT = 100;
-export const LANGUAGES = [{ id: 'en', name: 'English' }, { id: 'ru', name: 'Русский' }]; // shown in their own language
+// shown in their own language
+export const LANGUAGES = [
+  { id: 'en', name: 'English' },
+  { id: 'ru', name: 'Русский' }
+];
+
 const clamp = (v) => Math.max(FONT_MIN, Math.min(FONT_MAX, v));
-const noop = () => {};
-const DEFAULTS = { theme: 'light', lang: 'en', showStatus: true, fontScale: FONT_DEFAULT, setTheme: noop, toggleTheme: noop, setLang: noop, setShowStatus: noop, stepFont: noop, resetFont: noop, setFontScale: noop };
+const noop = () => { };
+
+const DEFAULTS = {
+  theme: 'light',
+  lang: 'en',
+  showStatus: true,
+  fontScale: FONT_DEFAULT,
+  setTheme: noop,
+  toggleTheme: noop,
+  setLang: noop,
+  setShowStatus: noop,
+  stepFont: noop,
+  resetFont: noop,
+  setFontScale: noop
+};
+
 const Ctx = createContext(DEFAULTS);
 
 /** Application preferences. Each persists in localStorage; invalid stored values fall back to the defaults. */
@@ -22,7 +41,8 @@ export function SettingsProvider({ children }) {
 
   useEffect(() => {
     const el = document.documentElement;
-    el.classList.toggle('dark', theme === 'dark'); el.lang = lang;
+    el.classList.toggle('dark', theme === 'dark');
+    el.lang = lang;
   }, [theme, lang]);
 
   const value = useMemo(() => ({
@@ -34,6 +54,7 @@ export function SettingsProvider({ children }) {
   }), [theme, lang, showStatus, fontScale, setTheme, setLang, setShowStatus, setFont]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
+
 export const useSettings = () => useContext(Ctx);
 /** Translation function for the current language: t('key', { var }). */
 export function useT() {

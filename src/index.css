@@ -1,76 +1,403 @@
-@tailwind base; @tailwind components; @tailwind utilities;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* Theme tokens (RGB triplets). .scheme-light re-declares the light values inside special document viewers,
    so PDF/DOCX/XLSX/... keep their original appearance in dark mode. */
-:root, .scheme-light { --chrome: 236 239 244; --line: 211 217 227; --ink: 27 34 48; --mute: 102 112 134; --accent: 15 118 110; --paper: 255 255 255; --soft: 243 245 248; --well: 223 227 234; color-scheme: light; }
-.dark, .dark .scheme-app { --chrome: 27 32 41; --line: 45 53 68; --ink: 223 229 239; --mute: 141 151 171; --accent: 52 183 168; --paper: 20 24 31; --soft: 30 36 46; --well: 15 19 24; color-scheme: dark; }
-.scheme-light { color: rgb(var(--ink)); }
+:root,
+.scheme-light {
+  --chrome: 236 239 244;
+  --line: 211 217 227;
+  --ink: 27 34 48;
+  --mute: 102 112 134;
+  --accent: 15 118 110;
+  --paper: 255 255 255;
+  --soft: 243 245 248;
+  --well: 223 227 234;
+  color-scheme: light;
+}
+
+.dark,
+.dark .scheme-app {
+  --chrome: 27 32 41;
+  --line: 45 53 68;
+  --ink: 223 229 239;
+  --mute: 141 151 171;
+  --accent: 52 183 168;
+  --paper: 20 24 31;
+  --soft: 30 36 46;
+  --well: 15 19 24;
+  color-scheme: dark;
+}
+
+.scheme-light {
+  color: rgb(var(--ink));
+}
+
 /* Surround behind documents in the viewers. Deliberately NOT re-declared in .scheme-light, so it follows the app
    theme while the documents themselves stay light. Used only by the viewers' outer wrappers (bg-viewer). */
-:root { --viewer-bg: 223 227 234; }
-.dark { --viewer-bg: 15 19 24; }
-html, body, #root { height: 100%; }
-body { @apply bg-chrome font-ui text-ink antialiased overflow-hidden; }
-@layer components {
-  .tb { @apply inline-flex h-7 min-w-7 shrink-0 items-center justify-center gap-1.5 rounded px-1.5 text-[13px] text-ink transition-colors hover:bg-black/[.07] active:bg-black/[.14] disabled:pointer-events-none disabled:opacity-35 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-accent; }
-  .tb-on { @apply bg-accent/15 text-accent hover:bg-accent/20; }
-  .mi { @apply flex h-8 w-full items-center gap-2 px-3 text-left text-[13px] hover:bg-black/[.06] focus-visible:bg-black/[.08] focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40; }
+:root {
+  --viewer-bg: 223 227 234;
 }
-.menu-pop { animation: pop .12s ease-out; }
-@keyframes pop { from { opacity: 0; transform: translateY(-3px) scale(.98); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .menu-pop { animation: none; } * { transition: none !important; } }
-/* CodeMirror */
-.cm-editor { height: 100%; background: rgb(var(--paper)); font-size: 14px; }
-.cm-editor.cm-focused { outline: none; }
-.cm-scroller { @apply font-mono; line-height: 1.7; font-size: calc(14px * var(--doc-scale, 1)); }
-.cm-gutters { background: rgb(var(--soft)) !important; border-right: 1px solid rgb(var(--line)) !important; color: rgb(var(--mute)) !important; }
-.cm-prose .cm-content { max-width: 52rem; margin: 0 auto; padding: 2rem 1.75rem 6rem; }
-.cm-prose .cm-line { padding: 0; }
-/* Markdown preview */
-.md-preview { font-family: Georgia, 'Iowan Old Style', serif; font-size: calc(16px * var(--doc-scale, 1)); line-height: 1.75; }
-.md-preview > * + * { margin-top: 1em; }
-.md-preview h1, .md-preview h2, .md-preview h3, .md-preview h4 { font-family: theme('fontFamily.ui'); font-weight: 650; line-height: 1.25; margin-top: 1.6em; }
-.md-preview h1 { font-size: 1.9em; } .md-preview h2 { font-size: 1.5em; } .md-preview h3 { font-size: 1.22em; } .md-preview h4,.md-preview h5,.md-preview h6 { font-size: 1.05em; }
-.md-preview a { color: theme('colors.accent'); text-decoration: underline; }
-.md-preview ul { list-style: disc; padding-left: 1.5em; } .md-preview ol { list-style: decimal; padding-left: 1.5em; }
-.md-preview blockquote { border-left: 3px solid theme('colors.accent'); padding-left: 1em; color: theme('colors.mute'); }
-.md-preview code { font-family: theme('fontFamily.mono'); font-size: .86em; background: rgb(var(--soft)); padding: .1em .35em; border-radius: 3px; }
-.md-preview pre { background: rgb(var(--soft)); border: 1px solid rgb(var(--line)); padding: .9em 1em; overflow-x: auto; border-radius: 4px; }
-.md-preview pre code { background: none; padding: 0; }
-.md-preview mark { background: #fde68a; color: #1b2230; padding: 0 .15em; }
-.md-preview hr { border: 0; border-top: 1px solid theme('colors.line'); margin: 2em 0; }
-.md-preview img { max-width: 100%; } .md-preview table { border-collapse: collapse; }
-.md-preview th, .md-preview td { border: 1px solid theme('colors.line'); padding: .3em .7em; }
-/* Live (rendered) Markdown editing */
-.cm-live .cm-scroller { font-family: Georgia, 'Iowan Old Style', serif; font-size: calc(16px * var(--doc-scale, 1)); line-height: 1.75; }
-.cm-live .cm-line span { text-decoration: none; }
-.cm-live .cm-line .lp-link { text-decoration: underline; color: theme('colors.accent'); }
-.cm-live .cm-line .lp-del { text-decoration: line-through; }
-.cm-live .lp-strong { font-weight: 700; } .cm-live .lp-em { font-style: italic; }
-.cm-live .lp-code { font-family: theme('fontFamily.mono'); font-size: .86em; background: rgb(var(--soft)); border-radius: 3px; }
-.cm-live .lp-mark { background: #fde68a; color: #1b2230; }
-.cm-live .lp-quote { border-left: 3px solid theme('colors.accent'); padding-left: 1em !important; color: theme('colors.mute'); }
-.cm-live .lp-codeblock { font-family: theme('fontFamily.mono'); font-size: .86em; background: rgb(var(--soft)); padding-left: .9em !important; }
-.cm-live .lp-bullet { display: inline-block; width: 1.2em; color: theme('colors.accent'); }
-.cm-live .lp-rule { display: inline-block; width: 100%; border-top: 1px solid theme('colors.line'); vertical-align: middle; }
-.cm-live [class*='lp-h'] { font-family: theme('fontFamily.ui'); font-weight: 650; line-height: 1.35; }
-.cm-live .lp-h1 { font-size: 1.9em; } .cm-live .lp-h2 { font-size: 1.5em; } .cm-live .lp-h3 { font-size: 1.22em; }
-.cm-live .lp-h4, .cm-live .lp-h5, .cm-live .lp-h6 { font-size: 1.05em; }
 
-.cm-content { min-height: 100%; }
-.cm-plain .cm-content { padding: 2rem 2.5rem 6rem; }
-.cm-plain .cm-line span { color: inherit; font-weight: inherit; font-style: inherit; text-decoration: none; background: none; }
+.dark {
+  --viewer-bg: 15 19 24;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-chrome font-ui text-ink antialiased overflow-hidden;
+}
+
+@layer components {
+  .tb {
+    @apply inline-flex h-7 min-w-7 shrink-0 items-center justify-center gap-1.5 rounded px-1.5 text-[13px] text-ink transition-colors hover:bg-black/[.07] active:bg-black/[.14] disabled:pointer-events-none disabled:opacity-35 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-accent;
+  }
+
+  .tb-on {
+    @apply bg-accent/15 text-accent hover:bg-accent/20;
+  }
+
+  .mi {
+    @apply flex h-8 w-full items-center gap-2 px-3 text-left text-[13px] hover:bg-black/[.06] focus-visible:bg-black/[.08] focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40;
+  }
+}
+
+.menu-pop {
+  animation: pop .12s ease-out;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-pop {
+    animation: none;
+  }
+
+  * {
+    transition: none !important;
+  }
+}
+
+/* CodeMirror */
+.cm-editor {
+  height: 100%;
+  background: rgb(var(--paper));
+  font-size: 14px;
+}
+
+.cm-editor.cm-focused {
+  outline: none;
+}
+
+.cm-scroller {
+  @apply font-mono;
+  line-height: 1.7;
+  font-size: calc(14px * var(--doc-scale, 1));
+}
+
+.cm-gutters {
+  background: rgb(var(--soft)) !important;
+  border-right: 1px solid rgb(var(--line)) !important;
+  color: rgb(var(--mute)) !important;
+}
+
+.cm-prose .cm-content {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 2rem 1.75rem 6rem;
+}
+
+.cm-prose .cm-line {
+  padding: 0;
+}
+
+/* Markdown preview */
+.md-preview {
+  font-family: Georgia, 'Iowan Old Style', serif;
+  font-size: calc(16px * var(--doc-scale, 1));
+  line-height: 1.75;
+}
+
+.md-preview>*+* {
+  margin-top: 1em;
+}
+
+.md-preview h1,
+.md-preview h2,
+.md-preview h3,
+.md-preview h4 {
+  font-family: theme('fontFamily.ui');
+  font-weight: 650;
+  line-height: 1.25;
+  margin-top: 1.6em;
+}
+
+.md-preview h1 {
+  font-size: 1.9em;
+}
+
+.md-preview h2 {
+  font-size: 1.5em;
+}
+
+.md-preview h3 {
+  font-size: 1.22em;
+}
+
+.md-preview h4,
+.md-preview h5,
+.md-preview h6 {
+  font-size: 1.05em;
+}
+
+.md-preview a {
+  color: theme('colors.accent');
+  text-decoration: underline;
+}
+
+.md-preview ul {
+  list-style: disc;
+  padding-left: 1.5em;
+}
+
+.md-preview ol {
+  list-style: decimal;
+  padding-left: 1.5em;
+}
+
+.md-preview blockquote {
+  border-left: 3px solid theme('colors.accent');
+  padding-left: 1em;
+  color: theme('colors.mute');
+}
+
+.md-preview code {
+  font-family: theme('fontFamily.mono');
+  font-size: .86em;
+  background: rgb(var(--soft));
+  padding: .1em .35em;
+  border-radius: 3px;
+}
+
+.md-preview pre {
+  background: rgb(var(--soft));
+  border: 1px solid rgb(var(--line));
+  padding: .9em 1em;
+  overflow-x: auto;
+  border-radius: 4px;
+}
+
+.md-preview pre code {
+  background: none;
+  padding: 0;
+}
+
+.md-preview mark {
+  background: #fde68a;
+  color: #1b2230;
+  padding: 0 .15em;
+}
+
+.md-preview hr {
+  border: 0;
+  border-top: 1px solid theme('colors.line');
+  margin: 2em 0;
+}
+
+.md-preview img {
+  max-width: 100%;
+}
+
+.md-preview table {
+  border-collapse: collapse;
+}
+
+.md-preview th,
+.md-preview td {
+  border: 1px solid theme('colors.line');
+  padding: .3em .7em;
+}
+
+/* Live (rendered) Markdown editing */
+.cm-live .cm-scroller {
+  font-family: Georgia, 'Iowan Old Style', serif;
+  font-size: calc(16px * var(--doc-scale, 1));
+  line-height: 1.75;
+}
+
+.cm-live .cm-line span {
+  text-decoration: none;
+}
+
+.cm-live .cm-line .lp-link {
+  text-decoration: underline;
+  color: theme('colors.accent');
+}
+
+.cm-live .cm-line .lp-del {
+  text-decoration: line-through;
+}
+
+.cm-live .lp-strong {
+  font-weight: 700;
+}
+
+.cm-live .lp-em {
+  font-style: italic;
+}
+
+.cm-live .lp-code {
+  font-family: theme('fontFamily.mono');
+  font-size: .86em;
+  background: rgb(var(--soft));
+  border-radius: 3px;
+}
+
+.cm-live .lp-mark {
+  background: #fde68a;
+  color: #1b2230;
+}
+
+.cm-live .lp-quote {
+  border-left: 3px solid theme('colors.accent');
+  padding-left: 1em !important;
+  color: theme('colors.mute');
+}
+
+.cm-live .lp-codeblock {
+  font-family: theme('fontFamily.mono');
+  font-size: .86em;
+  background: rgb(var(--soft));
+  padding-left: .9em !important;
+}
+
+.cm-live .lp-bullet {
+  display: inline-block;
+  width: 1.2em;
+  color: theme('colors.accent');
+}
+
+.cm-live .lp-rule {
+  display: inline-block;
+  width: 100%;
+  border-top: 1px solid theme('colors.line');
+  vertical-align: middle;
+}
+
+.cm-live [class*='lp-h'] {
+  font-family: theme('fontFamily.ui');
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.cm-live .lp-h1 {
+  font-size: 1.9em;
+}
+
+.cm-live .lp-h2 {
+  font-size: 1.5em;
+}
+
+.cm-live .lp-h3 {
+  font-size: 1.22em;
+}
+
+.cm-live .lp-h4,
+.cm-live .lp-h5,
+.cm-live .lp-h6 {
+  font-size: 1.05em;
+}
+
+.cm-content {
+  min-height: 100%;
+}
+
+.cm-plain .cm-content {
+  padding: 2rem 2.5rem 6rem;
+}
+
+.cm-plain .cm-line span {
+  color: inherit;
+  font-weight: inherit;
+  font-style: inherit;
+  text-decoration: none;
+  background: none;
+}
 
 /* CodeMirror in dark mode: caret, selection, panels */
-.cm-editor .cm-cursor, .cm-editor .cm-dropCursor { border-left-color: rgb(var(--ink)) !important; }
-.cm-editor .cm-selectionBackground, .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground { background: rgb(var(--accent) / .28) !important; }
-.cm-editor .cm-activeLine { background: rgb(var(--ink) / .05); }
-.cm-editor .cm-activeLineGutter { background: rgb(var(--ink) / .07); }
-.cm-panels { background: rgb(var(--chrome)) !important; color: rgb(var(--ink)) !important; border-color: rgb(var(--line)) !important; }
-.cm-panel input, .cm-panel button, .cm-panel label { color: rgb(var(--ink)); }
-.cm-panel input[type=text], .cm-panel input:not([type]) { background: rgb(var(--paper)); border: 1px solid rgb(var(--line)); border-radius: 3px; padding: 2px 6px; }
-.cm-panel button { background: rgb(var(--soft)) !important; border: 1px solid rgb(var(--line)); border-radius: 3px; }
-.cm-tooltip { background: rgb(var(--paper)) !important; color: rgb(var(--ink)); border-color: rgb(var(--line)) !important; }
+.cm-editor .cm-cursor,
+.cm-editor .cm-dropCursor {
+  border-left-color: rgb(var(--ink)) !important;
+}
+
+.cm-editor .cm-selectionBackground,
+.cm-editor.cm-focused>.cm-scroller>.cm-selectionLayer .cm-selectionBackground {
+  background: rgb(var(--accent) / .28) !important;
+}
+
+.cm-editor .cm-activeLine {
+  background: rgb(var(--ink) / .05);
+}
+
+.cm-editor .cm-activeLineGutter {
+  background: rgb(var(--ink) / .07);
+}
+
+.cm-panels {
+  background: rgb(var(--chrome)) !important;
+  color: rgb(var(--ink)) !important;
+  border-color: rgb(var(--line)) !important;
+}
+
+.cm-panel input,
+.cm-panel button,
+.cm-panel label {
+  color: rgb(var(--ink));
+}
+
+.cm-panel input[type=text],
+.cm-panel input:not([type]) {
+  background: rgb(var(--paper));
+  border: 1px solid rgb(var(--line));
+  border-radius: 3px;
+  padding: 2px 6px;
+}
+
+.cm-panel button {
+  background: rgb(var(--soft)) !important;
+  border: 1px solid rgb(var(--line));
+  border-radius: 3px;
+}
+
+.cm-tooltip {
+  background: rgb(var(--paper)) !important;
+  color: rgb(var(--ink));
+  border-color: rgb(var(--line)) !important;
+}
 
 /* Unified search bar inside CodeMirror: the panel host is a zero-height anchor, the bar floats at the top-right like in the viewers. */
-.cm-unified-search { position: relative; height: 0; }
-.cm-panels:has(> .cm-unified-search) { border: 0 !important; background: transparent !important; }
+.cm-unified-search {
+  position: relative;
+  height: 0;
+}
+
+.cm-panels:has(> .cm-unified-search) {
+  border: 0 !important;
+  background: transparent !important;
+}

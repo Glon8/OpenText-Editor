@@ -11,6 +11,10 @@ import { matchGlobal } from './config/shortcuts.js';
 import { exitApp } from './fs/app.js';
 import * as fsLayer from './fs/fileSystem.js';
 
+/*
+This file mainly contains, menu options + loading
+*/
+
 const WELCOME = `# Welcome
 
 Write **Markdown**, see it rendered in *Split* mode, and use the toolbar like a word processor. Every button edits the plain-text source.
@@ -87,11 +91,13 @@ function AppShell() {
       } catch (e) { flash('error', t('app.saveFail', { msg: e.message })); }
     },
   };
+
   function afterSave(r, written) {
     if (r.downloaded) return flash('info', t('app.downloaded', { name: r.name }));
     setDoc((d) => ({ ...d, name: r.name, handle: r.handle, saved: written })); remember(r.name, r.handle, written);
     flash('ok', t('app.saved', { name: r.name }));
   }
+
   async function openRecent(r) {
     if (!confirmDiscard()) return;
     try {
@@ -99,6 +105,7 @@ function AppShell() {
       replaceDoc(makeDoc(f.name, f.content, f.handle, f.bytes)); remember(f.name, f.handle, f.content, f.bytes); flash('info', t('app.opened', { name: f.name }));
     } catch (e) { flash('error', t('app.reopenFail', { name: r.name, msg: e.message })); }
   }
+
   function formatJson() {
     if (!view) return;
     try {
@@ -108,11 +115,13 @@ function AppShell() {
   }
 
   const latest = useRef({});
+
   latest.current = {
     new: actions.newFile, load: actions.loadFile, save: actions.saveFile, saveAs: actions.saveAs,
     theme: toggleTheme, fontUp: () => stepFont(1), fontDown: () => stepFont(-1), fontReset: resetFont,
     special: config.displayMode === 'special',
   };
+
   useEffect(() => {
     const onKey = (e) => {
       const id = matchGlobal(e);
@@ -124,12 +133,14 @@ function AppShell() {
     };
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
   }, []);
+
   useEffect(() => {
     const warn = (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } };
     window.addEventListener('beforeunload', warn); return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
   const LAYOUT = { top: 'flex-col', bottom: 'flex-col-reverse', left: 'flex-row', right: 'flex-row-reverse', floating: 'flex-col' };
+
   return (
     <div className={`relative flex h-full w-full ${LAYOUT[position]}`}>
       <ApplicationToolbar
