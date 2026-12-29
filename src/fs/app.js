@@ -1,9 +1,7 @@
-// Application exit through the frontend-visible Tauri API. Nothing is installed or assumed: if the Tauri
-// global is not exposed (browser, or withGlobalTauri disabled) the caller gets 'unsupported'.
+import { isTauri } from '@tauri-apps/api/core';
+import { exit } from '@tauri-apps/plugin-process';
+// checks through Tauri API, if not Tauri > inform, else > close and return closed
 export async function exitApp() {
-  const t = typeof window !== 'undefined' ? window.__TAURI__ : undefined;
-  const win = t?.window?.getCurrentWindow?.() ?? t?.window?.appWindow; // Tauri v2 / v1 globals
-  if (!win?.close) return 'unsupported';
-  await win.close();
-  return 'closed';
+  if (!isTauri()) { console.info('[Exit] Running in browser'); return 'unsupported'; }
+  exit(0); return 'closed';
 }
