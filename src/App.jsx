@@ -12,15 +12,43 @@ import { exitApp } from './fs/app.js';
 import * as fsLayer from './fs/fileSystem.js';
 import { invoke, isTauri } from '@tauri-apps/api/core';
 
-const WELCOME = `# Welcome
+const WELCOME = `# WELCOME! A little more freedom. A little less noise.
 
-Write **Markdown**, see it rendered in *Split* mode, and use the toolbar like a word processor. Every button edits the plain-text source.
+>  **Note**: To skip the credits, you can delete the content or press Ctrl+Alt+N 
 
-- Select text and press **B**, *I*, ~~S~~ or ==highlight==
-- Pick a heading style from the **H** menu
-- Open a \`.js\`, \`.py\` or \`.rs\` file for syntax highlighting
+Notepad was always supposed to be ==simple==: open a file, write something, get things done.
+I liked that idea. I just thought it deserved a little more room to grow.
+This editor brings together **plain text**, *Markdown*, and **code editing** in one small desktop workspace. 
 
-> Move the toolbar anywhere with the arrow button at its right edge.
+## Everything in its place
+
+- **Text & Markdown** — Write freely, preview beautifully, or work in Split mode.
+- **Code editing** — Syntax highlighting for 9+ programming languages, without turning your editor into an entire development environment.
+- **Document reading** — Open PDFs, Word documents, spreadsheets, presentations, and more.
+- **A familiar toolbar** — Formatting tools for writing, Markdown, and code, right where you need them.
+
+## Your files. Your device. Your rules.
+
+1. ~~No cloud dependency.~~
+2. ~~No mandatory subscriptions.~~
+3. ~~No internet required.~~
+4. ~~No AI interruptions.~~
+5. ~~No syncing your notes to someone else's server.~~
+
+> A tool should serve its user, not the other way around.
+
+---
+
+## Behind the scenes ✨
+
+A little vision, a lot of tinkering, and probably too much tea.
+
+- **Demon_Ruz / Glon8** — The creator, developer, and mind behind the project.
+- **Claude** — The AI tinkerer, helping with code, problem-solving, and the occasional rabbit hole.
+
+Built with curiosity, shaped by persistence, and polished one little detail at a time.
+
+**Thanks for giving this little editor a try.** ♥
 `;
 let counter = 0;
 const makeDoc = (name, content, handle = null, bytes = null) => ({ id: ++counter, name, content, saved: content, handle, bytes });
