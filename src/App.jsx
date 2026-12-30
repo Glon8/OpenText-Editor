@@ -17,15 +17,7 @@ const WELCOME = `# WELCOME! A little more freedom. A little less noise.
 >  **Note**: To skip the credits, you can delete the content or press Ctrl+Alt+N 
 
 Notepad was always supposed to be ==simple==: open a file, write something, get things done.
-I liked that idea. I just thought it deserved a little more room to grow.
-This editor brings together **plain text**, *Markdown*, and **code editing** in one small desktop workspace. 
-
-## Everything in its place
-
-- **Text & Markdown** — Write freely, preview beautifully, or work in Split mode.
-- **Code editing** — Syntax highlighting for 9+ programming languages, without turning your editor into an entire development environment.
-- **Document reading** — Open PDFs, Word documents, spreadsheets, presentations, and more.
-- **A familiar toolbar** — Formatting tools for writing, Markdown, and code, right where you need them.
+This editor brings together **plain text**, *Markdown*,  **code editing** and *documents reading* in one small desktop workspace. 
 
 ## Your files. Your device. Your rules.
 
