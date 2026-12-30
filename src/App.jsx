@@ -12,10 +12,6 @@ import { exitApp } from './fs/app.js';
 import * as fsLayer from './fs/fileSystem.js';
 import { invoke, isTauri } from '@tauri-apps/api/core';
 
-/*
-This file mainly contains, menu options + loading
-*/
-
 const WELCOME = `# Welcome
 
 Write **Markdown**, see it rendered in *Split* mode, and use the toolbar like a word processor. Every button edits the plain-text source.
