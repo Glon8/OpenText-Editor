@@ -1,4 +1,5 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
+mod args;
 mod file_system;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -8,9 +9,9 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
+            args::on_open,
             file_system::file_read::read,
-            file_system::file_write::write_string,
-            file_system::file_write::write_bytes
+            file_system::file_write::write_string
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

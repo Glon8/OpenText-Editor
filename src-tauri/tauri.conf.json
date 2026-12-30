@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "opentext-editor",
+  "productName": "OpenText Editor",
   "version": "0.1.0",
   "identifier": "com.danir.opentext-editor",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "opentext-editor",
+        "title": "OpenText Editor",
         "width": 800,
         "height": 600
       }
@@ -30,6 +30,30 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": ["txt"],
+        "name": "Text Document",
+        "mimeType": "text/plain",
+        "role": "Editor"
+      },
+      {
+        "ext": ["log"],
+        "name": "Log File",
+        "mimeType": "text/plain",
+        "role": "Editor"
+      },
+      {
+        "ext": ["md", "markdown"],
+        "name": "Markdown Document",
+        "role": "Editor"
+      },
+      {
+        "ext": ["rs", "js", "mjs", "cjs", "jsx", "ts", "tsx", "json", "html", "htm", "css", "py", "sql"],
+        "name": "Code File",
+        "role": "Editor"
+      }
     ]
   }
 }

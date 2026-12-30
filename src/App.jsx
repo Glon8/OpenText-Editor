@@ -10,6 +10,7 @@ import { SettingsProvider, useSettings, useT } from './lib/settings.jsx';
 import { matchGlobal } from './config/shortcuts.js';
 import { exitApp } from './fs/app.js';
 import * as fsLayer from './fs/fileSystem.js';
+import { invoke, isTauri } from '@tauri-apps/api/core';
 
 /*
 This file mainly contains, menu options + loading
@@ -36,7 +37,7 @@ export default function App() {
 function AppShell() {
   const t = useT();
   const { showStatus, fontScale, toggleTheme, stepFont, resetFont } = useSettings();
-  const [doc, setDoc] = useState(() => makeDoc('Untitled.md', WELCOME));
+  const [doc, setDoc] = useState(() => makeDoc('Untitled.md', ''));
   const [viewMode, setViewMode] = useState('markdown');
   const [cursor, setCursor] = useState({ line: 1, col: 1, linked: false, empty: true });
   const [position, setPosition] = usePersistentState('toolbar.position', 'top');
@@ -123,6 +124,18 @@ function AppShell() {
   };
 
   useEffect(() => {
+    const onload = async () => {
+      if (isTauri()) {
+        const args = await invoke('on_open');
+        let f = makeDoc('Untitled.md', WELCOME);
+        try {
+          if (args) { f = await fsLayer.reopen(args, isText); remember(f.name, f.handle, f.content, f.bytes); }
+          replaceDoc(makeDoc(f.name, f.content, f.handle, f.bytes));
+          flash('info', t('app.opened', { name: f.name }));
+        } catch (e) { flash('error', t('app.reopenFail', { name: f.name, msg: e.message })); }
+      }
+    }
+    onload();
     const onKey = (e) => {
       const id = matchGlobal(e);
       if (!id) return;

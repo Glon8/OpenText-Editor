@@ -14,18 +14,3 @@ pub fn write_string(path_ref: &str, text: &str) -> Result<(), String> {
         )),
     }
 }
-/* .pdf .docx .xls .xlsx .ods .pptx .rtf .odt */
-#[tauri::command]
-pub fn write_bytes(path_ref: &str, text: &[u8]) -> Result<(), String> {
-    if path_ref.is_empty() {
-        return Err(format!("[Write Bytes]\r\npath_ref is empty"));
-    }
-
-    match fs::write(path_ref, text) {
-        Ok(()) => Ok(()),
-        Err(error) => Err(format!(
-            "[Write Bytes]\r\n Failed to write the file\r\n{}",
-            error
-        )),
-    }
-}
